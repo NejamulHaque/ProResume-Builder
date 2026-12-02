@@ -5,10 +5,9 @@ import { useAuth }       from '../hooks/useAuth.jsx'
 import { useAutoSave }   from '../hooks/useAutoSave.js'
 import { getResume, createResume, updateResume, signOut } from '../lib/supabase.js'
 import { DEFAULT_RESUME_DATA, genId } from '../lib/resumeDefaults.js'
-import { resumeToLatex, latexToResume, downloadTexFile, generateJakesLatex } from '../lib/latexConverter.js'
+import { resumeToLatex, latexToResume, downloadTexFile } from '../lib/latexConverter.js'
 import ResumeForm        from '../components/resume/ResumeForm.jsx'
 import ResumePreview, { ResumePrintTarget } from '../components/resume/ResumePreview.jsx'
-import ExportButton      from '../components/resume/ExportButton.jsx'
 import ATSScore          from '../components/resume/ATSScore.jsx'
 import ShareResumeButton from '../components/resume/ShareResumeButton.jsx'
 import { AutoDeleteModal, AutoDeleteBanner } from '../components/ui/AutoDeleteNotice.jsx'
@@ -23,65 +22,62 @@ import ExportSuiteModal from '../components/resume/ExportSuiteModal.jsx'
 import VersionHistoryModal from '../components/resume/VersionHistoryModal.jsx'
 
 const ACCENT_PALETTES = [
-  { id: 'indigo',  name: 'Indigo',  color: '#7c6fff' },
-  { id: 'emerald', name: 'Emerald', color: '#3de0a0' },
-  { id: 'rose',    name: 'Rose',    color: '#ff6b9d' },
-  { id: 'gold',    name: 'Gold',    color: '#b8860b' },
-  { id: 'cyan',    name: 'Cyan',    color: '#00d4aa' },
-  { id: 'purple',  name: 'Purple',  color: '#a855f7' },
-  { id: 'crimson', name: 'Crimson', color: '#ef4444' },
+  { id: 'blue',    name: 'Apple Blue', color: '#2997ff' },
+  { id: 'indigo',  name: 'Indigo',     color: '#7c6fff' },
+  { id: 'emerald', name: 'Emerald',    color: '#30d158' },
+  { id: 'rose',    name: 'Rose',       color: '#ff375f' },
+  { id: 'gold',    name: 'Gold',       color: '#b8860b' },
+  { id: 'cyan',    name: 'Teal',       color: '#00d4aa' },
+  { id: 'purple',  name: 'Purple',     color: '#a259ff' },
 ]
 
 const FONT_OPTIONS = [
-  { id: 'sans',  name: 'Modern Sans', font: '"Segoe UI",system-ui,sans-serif' },
-  { id: 'serif', name: 'Classic Serif', font: 'Georgia,"Times New Roman",serif' },
-  { id: 'mono',  name: 'Code Mono', font: '"JetBrains Mono","Fira Code",monospace' },
+  { id: 'sans',  name: 'Modern Sans',   font: '-apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", sans-serif' },
+  { id: 'serif', name: 'Classic Serif', font: 'Georgia, "Times New Roman", serif' },
+  { id: 'mono',  name: 'Code Mono',     font: '"JetBrains Mono", "Fira Code", monospace' },
 ]
 
 // ─── Mobile tab bar for editor ─────────────────────
 function EditorMobileTabs({ activeTab, onChange }) {
   const tabs = [
-    { id: 'form',    label: 'Edit',    icon: '✏️' },
-    { id: 'latex',   label: 'LaTeX',   icon: '⌨️' },
-    { id: 'preview', label: 'Preview', icon: '👁' },
-    { id: 'ats',     label: 'ATS',     icon: '📊' },
+    { id: 'form',    label: 'Edit'    },
+    { id: 'latex',   label: 'LaTeX'   },
+    { id: 'preview', label: 'Preview' },
+    { id: 'ats',     label: 'ATS'     },
   ]
   return (
     <div style={{
       display: 'flex', background: 'var(--bg-secondary)',
-      borderBottom: '1px solid var(--border)',
+      borderBottom: '1px solid var(--border)', padding: '0 8px',
     }}>
       {tabs.map(t => (
         <button key={t.id} onClick={() => onChange(t.id)} style={{
           flex: 1, padding: '11px 8px', border: 'none', cursor: 'pointer',
-          background: activeTab === t.id ? 'var(--bg-card)' : 'transparent',
-          color: activeTab === t.id ? 'var(--accent)' : 'var(--text-muted)',
+          background: 'transparent',
+          color: activeTab === t.id ? 'var(--text-primary)' : 'var(--text-muted)',
           borderBottom: activeTab === t.id ? '2px solid var(--accent)' : '2px solid transparent',
-          fontFamily: 'var(--font-body)', fontSize: 13, fontWeight: 500,
-          display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6,
+          fontFamily: 'var(--font-body)', fontSize: 13, fontWeight: activeTab === t.id ? 600 : 500,
           transition: 'all 0.15s',
         }}>
-          <span>{t.icon}</span> {t.label}
+          {t.label}
         </button>
       ))}
     </div>
   )
 }
 
-// ─── Professional Top Bar (Sleek 3-Zone Architecture) ───
+// ─── Apple-Grade Minimalist Top Studio Bar ───
 function EditorBar({
-  title, template, onTitleChange, onTemplateChange, onSave, saving,
-  onTogglePreview, previewVisible, resumeId, isPublic, onVisibilityToggle,
-  isMobile, onLogout, onSelectPreset, onShowNotice, resumeData, onApplySummary, onApplyBullet,
-  onExportJSON, onImportJSON, zoom, setZoom, onOpenCoverLetter,
-  editorMode, onToggleEditorMode, onExportTex, onToggleAts, atsScore,
+  title, template, onTitleChange, onTemplateChange, onSave, saving, saveStatus,
+  resumeId, isPublic, onVisibilityToggle, isMobile, onLogout, onSelectPreset,
+  onShowNotice, resumeData, onApplySummary, onApplyBullet,
+  onOpenCoverLetter, editorMode, onToggleEditorMode, onToggleAts, atsScore,
   onOpenSecurityScanner, onOpenTranslator, showQrCode, onToggleQrCode,
   onOpenExportSuite, onOpenVersionHistory, onBackDashboard
 }) {
   const [toolsOpen, setToolsOpen] = useState(false)
   const toolsRef = useRef(null)
 
-  // Close dropdowns on click outside
   useEffect(() => {
     const handleClickOutside = (e) => {
       if (toolsRef.current && !toolsRef.current.contains(e.target)) setToolsOpen(false)
@@ -91,146 +87,175 @@ function EditorBar({
   }, [])
 
   return (
-    <div style={{
-      height: 56, background: 'rgba(0, 0, 0, 0.75)', backdropFilter: 'saturate(180%) blur(20px)',
+    <header className="editor-bar" style={{
+      height: 56,
+      background: 'rgba(0, 0, 0, 0.82)',
+      backdropFilter: 'saturate(180%) blur(20px)',
       WebkitBackdropFilter: 'saturate(180%) blur(20px)',
-      borderBottom: '1px solid var(--border)', display: 'flex', alignItems: 'center',
-      justifyContent: 'space-between', padding: '0 18px', flexShrink: 0, gap: 14, zIndex: 100,
+      borderBottom: '1px solid var(--border)',
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      padding: '0 16px',
+      flexShrink: 0,
+      gap: 12,
+      zIndex: 100,
     }}>
-      
-      {/* ── ZONE 1: Context & Title ────────────────── */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexShrink: 0, minWidth: 0 }}>
+      {/* ── ZONE 1: Back & Document Title ── */}
+      <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0, minWidth: 0 }}>
         <button
           onClick={onBackDashboard}
           className="btn btn-ghost btn-xs"
-          style={{ padding: '6px 8px', color: 'var(--text-secondary)' }}
+          style={{ padding: '6px 10px', color: 'var(--text-secondary)', height: 32 }}
           title="Back to Dashboard"
         >
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
             <polyline points="15 18 9 12 15 6"/>
           </svg>
-          <span className="desktop-only" style={{ fontSize: 12.5, fontWeight: 600 }}>Dashboard</span>
+          <span className="desktop-only" style={{ fontSize: 12.5, fontWeight: 500 }}>Dashboard</span>
         </button>
 
-        <span className="desktop-only" style={{ color: 'var(--border-light)', fontSize: 14 }}>/</span>
+        <span className="desktop-only" style={{ color: 'var(--border-light)', fontSize: 13 }}>/</span>
 
         <input
           value={title}
           onChange={e => onTitleChange(e.target.value)}
           className="editor-bar-title"
           style={{
-            background: 'var(--bg-card)', border: '1px solid var(--border)', outline: 'none',
-            color: 'var(--text-primary)', fontSize: 13, fontWeight: 700,
-            fontFamily: 'var(--font-display)', width: isMobile ? 110 : 160, minWidth: 0,
-            borderRadius: 8, padding: '5px 10px', transition: 'border-color 0.15s',
+            background: 'rgba(255,255,255,0.05)',
+            border: '1px solid var(--border)',
+            outline: 'none',
+            color: 'var(--text-primary)',
+            fontSize: 13,
+            fontWeight: 600,
+            fontFamily: 'var(--font-display)',
+            width: isMobile ? 120 : 180,
+            minWidth: 0,
+            borderRadius: 8,
+            padding: '6px 11px',
+            transition: 'border-color 0.15s',
           }}
-          placeholder="Resume title…"
+          placeholder="Untitled Resume"
           title="Click to rename resume"
+          aria-label="Resume title"
         />
 
-        {/* Auto-delete / TTL info pill */}
-        <button
-          onClick={onShowNotice}
-          className="btn btn-ghost btn-xs"
-          style={{
-            padding: '3px 8px', borderRadius: 6, fontSize: 11, fontWeight: 600,
-            background: 'rgba(255, 179, 71, 0.12)', color: 'var(--warning)',
-            border: '1px solid rgba(255, 179, 71, 0.25)'
-          }}
-          title="10-Day Ephemeral Retention Rule"
-        >
-          ⏳ 10d
-        </button>
+        {!isMobile && (
+          <button
+            onClick={onShowNotice}
+            className="btn btn-ghost btn-xs"
+            style={{
+              height: 26,
+              padding: '0 8px',
+              borderRadius: 980,
+              fontSize: 11,
+              fontWeight: 600,
+              background: 'rgba(255, 159, 10, 0.1)',
+              color: 'var(--warning)',
+              border: '1px solid rgba(255, 159, 10, 0.22)'
+            }}
+            title="10-Day Ephemeral Retention Policy"
+          >
+            ⏳ 10d
+          </button>
+        )}
       </div>
 
-      {/* ── ZONE 2: Studio Mode & Intelligence ─────── */}
+      {/* ── ZONE 2: Studio Segmented Mode Switcher ── */}
       {!isMobile && (
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexShrink: 0 }}>
-          
-          {/* Segmented Mode Switcher */}
           <div style={{
-            display: 'flex', background: 'var(--bg-primary)',
-            border: '1px solid var(--border)', borderRadius: 10, padding: 3, gap: 2
+            display: 'flex',
+            background: 'rgba(255, 255, 255, 0.06)',
+            border: '1px solid var(--border)',
+            borderRadius: 980,
+            padding: 3,
+            gap: 2
           }}>
             <button
               onClick={() => onToggleEditorMode('form')}
               style={{
-                background: editorMode === 'form' ? 'var(--accent)' : 'transparent',
-                color: editorMode === 'form' ? '#fff' : 'var(--text-muted)',
-                border: 'none', borderRadius: 7, padding: '5px 12px', fontSize: 12, fontWeight: 700,
-                cursor: 'pointer', transition: 'all 0.15s', display: 'flex', alignItems: 'center', gap: 6
+                background: editorMode === 'form' ? '#ffffff' : 'transparent',
+                color: editorMode === 'form' ? '#000000' : 'var(--text-secondary)',
+                border: 'none',
+                borderRadius: 980,
+                padding: '5px 14px',
+                fontSize: 12,
+                fontWeight: 600,
+                cursor: 'pointer',
+                transition: 'all 0.15s',
               }}
             >
-              <span>✏️</span> Visual Form
+              Visual Form
             </button>
             <button
               onClick={() => onToggleEditorMode('latex')}
               style={{
-                background: editorMode === 'latex' ? '#10b981' : 'transparent',
-                color: editorMode === 'latex' ? '#fff' : 'var(--text-muted)',
-                border: 'none', borderRadius: 7, padding: '5px 12px', fontSize: 12, fontWeight: 700,
-                cursor: 'pointer', transition: 'all 0.15s', display: 'flex', alignItems: 'center', gap: 6
+                background: editorMode === 'latex' ? '#ffffff' : 'transparent',
+                color: editorMode === 'latex' ? '#000000' : 'var(--text-secondary)',
+                border: 'none',
+                borderRadius: 980,
+                padding: '5px 14px',
+                fontSize: 12,
+                fontWeight: 600,
+                cursor: 'pointer',
+                transition: 'all 0.15s',
               }}
             >
-              <span>⌨️</span> Overleaf LaTeX
+              Overleaf LaTeX
             </button>
           </div>
 
-          {/* IRUS AI Assistant Trigger */}
           <IRUSAssistant resumeData={resumeData} onApplySummary={onApplySummary} onApplyBullet={onApplyBullet} />
 
-          {/* DevSecOps Security Audit */}
-          <button
-            onClick={onOpenSecurityScanner}
-            className="btn btn-ghost btn-xs"
-            style={{
-              background: 'rgba(61,224,160,0.1)', color: 'var(--success)',
-              border: '1px solid rgba(61,224,160,0.3)', padding: '5px 10px',
-              borderRadius: 8, fontSize: 12, fontWeight: 700
-            }}
-            title="Run DevSecOps Security & Secret Leak Scanner"
-          >
-            🛡️ Audit
-          </button>
-
-          {/* ATS Score Indicator */}
           <button
             onClick={onToggleAts}
-            className="btn btn-ghost btn-xs"
+            className="btn btn-secondary btn-xs"
             style={{
-              background: atsScore >= 80 ? 'rgba(61,224,160,0.12)' : 'rgba(255,107,157,0.12)',
-              color: atsScore >= 80 ? 'var(--success)' : 'var(--accent-2)',
-              border: `1px solid ${atsScore >= 80 ? 'rgba(61,224,160,0.3)' : 'rgba(255,107,157,0.3)'}`,
-              padding: '5px 10px', borderRadius: 8, fontSize: 12, fontWeight: 700
+              height: 32,
+              padding: '0 12px',
+              fontSize: 12,
+              fontWeight: 600,
+              color: atsScore >= 80 ? 'var(--success)' : 'var(--text-primary)',
             }}
-            title="ATS Match Readiness Score"
+            title="View ATS Readiness Breakdown"
           >
-            🎯 {atsScore}% ATS
+            <span>{atsScore}% ATS</span>
           </button>
-
         </div>
       )}
 
-      {/* ── ZONE 3: Actions & Export ────────────────── */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0 }}>
-        
-        {/* Template selector */}
+      {/* ── ZONE 3: Template, Tools, Export, Share & Save ── */}
+      <div className="editor-bar-actions" style={{ display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0 }}>
         {!isMobile && (
           <select
             value={template}
             onChange={e => onTemplateChange(e.target.value)}
             className="editor-bar-template"
+            aria-label="Resume template"
             style={{
-              background: 'var(--bg-card)', border: '1px solid var(--border)',
-              color: 'var(--text-primary)', padding: '6px 10px', borderRadius: 8,
-              fontSize: 12, fontWeight: 600, fontFamily: 'var(--font-body)', cursor: 'pointer'
+              background: 'rgba(255,255,255,0.06)',
+              border: '1px solid var(--border)',
+              color: 'var(--text-primary)',
+              height: 32,
+              padding: '0 28px 0 11px',
+              borderRadius: 980,
+              fontSize: 12,
+              fontWeight: 600,
+              fontFamily: 'var(--font-body)',
+              cursor: 'pointer',
+              appearance: 'none',
+              WebkitAppearance: 'none',
+              backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='11' viewBox='0 0 24 24' fill='none' stroke='%23a8a8b2' stroke-width='2.2'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E")`,
+              backgroundRepeat: 'no-repeat',
+              backgroundPosition: 'right 10px center',
             }}
           >
-            <option value="modern">🎨 Modern</option>
-            <option value="minimal">🖋️ Minimal</option>
-            <option value="executive">👑 Executive</option>
-            <option value="technical">💻 Technical</option>
-            <option value="creative">✨ Creative</option>
+            <option value="modern">Modern</option>
+            <option value="minimal">Minimal</option>
+            <option value="executive">Executive</option>
+            <option value="technical">Technical</option>
+            <option value="creative">Creative</option>
           </select>
         )}
 
@@ -239,83 +264,112 @@ function EditorBar({
           <button
             onClick={() => setToolsOpen(!toolsOpen)}
             className="btn btn-secondary btn-xs"
-            style={{ padding: '6px 10px', fontSize: 12, fontWeight: 600, borderRadius: 8 }}
-            title="More Resume Tools & Snapshots"
+            style={{ height: 32, padding: '0 12px', fontSize: 12, fontWeight: 600 }}
+            title="Resume Tools, Security Audit & Presets"
           >
-            ⚙️ Tools ▾
+            Tools ▾
           </button>
 
           {toolsOpen && (
             <div style={{
-              position: 'absolute', top: '100%', right: 0, marginTop: 6,
-              background: 'var(--bg-elevated)', border: '1px solid var(--border)',
-              borderRadius: 12, padding: 8, width: 230, zIndex: 200,
-              boxShadow: '0 16px 40px rgba(0,0,0,0.7)', animation: 'slideUp 0.15s ease',
-              display: 'flex', flexDirection: 'column', gap: 4
+              position: 'absolute',
+              top: '100%',
+              right: 0,
+              marginTop: 8,
+              background: 'var(--bg-elevated)',
+              border: '1px solid var(--border-light)',
+              borderRadius: 14,
+              padding: 6,
+              width: 240,
+              zIndex: 250,
+              boxShadow: 'var(--shadow-lg)',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: 2
             }}>
+              <button
+                onClick={() => { setToolsOpen(false); onOpenSecurityScanner(); }}
+                className="btn btn-ghost btn-xs"
+                style={{ justifyContent: 'flex-start', padding: '9px 12px', width: '100%', fontSize: 12.5, borderRadius: 8, color: 'var(--text-primary)' }}
+              >
+                🛡️ Security &amp; Leak Audit
+              </button>
               <button
                 onClick={() => { setToolsOpen(false); onOpenVersionHistory(); }}
                 className="btn btn-ghost btn-xs"
-                style={{ justifyContent: 'flex-start', padding: '8px 10px', width: '100%', fontSize: 12 }}
+                style={{ justifyContent: 'flex-start', padding: '9px 12px', width: '100%', fontSize: 12.5, borderRadius: 8, color: 'var(--text-primary)' }}
               >
-                📸 Version History & Snapshots
-              </button>
-              <button
-                onClick={() => { setToolsOpen(false); onOpenExportSuite(); }}
-                className="btn btn-ghost btn-xs"
-                style={{ justifyContent: 'flex-start', padding: '8px 10px', width: '100%', fontSize: 12 }}
-              >
-                📥 Multi-Format Exporter Suite
+                📸 Version Snapshots
               </button>
               <button
                 onClick={() => { setToolsOpen(false); onOpenCoverLetter(); }}
                 className="btn btn-ghost btn-xs"
-                style={{ justifyContent: 'flex-start', padding: '8px 10px', width: '100%', fontSize: 12 }}
+                style={{ justifyContent: 'flex-start', padding: '9px 12px', width: '100%', fontSize: 12.5, borderRadius: 8, color: 'var(--text-primary)' }}
               >
-                ✉️ Cover Letter Generator
+                ✉️ Cover Letter Writer
               </button>
               <button
                 onClick={() => { setToolsOpen(false); onOpenTranslator(); }}
                 className="btn btn-ghost btn-xs"
-                style={{ justifyContent: 'flex-start', padding: '8px 10px', width: '100%', fontSize: 12 }}
+                style={{ justifyContent: 'flex-start', padding: '9px 12px', width: '100%', fontSize: 12.5, borderRadius: 8, color: 'var(--text-primary)' }}
               >
-                🌍 Multi-Language Translation
+                🌍 Multi-Language Localizer
               </button>
               <button
                 onClick={() => { setToolsOpen(false); onToggleQrCode(); }}
                 className="btn btn-ghost btn-xs"
-                style={{ justifyContent: 'flex-start', padding: '8px 10px', width: '100%', fontSize: 12 }}
+                style={{ justifyContent: 'flex-start', padding: '9px 12px', width: '100%', fontSize: 12.5, borderRadius: 8, color: 'var(--text-primary)' }}
               >
-                📱 Toggle Header QR Code {showQrCode ? '(ON)' : '(OFF)'}
+                📱 Header QR Code: {showQrCode ? 'ON' : 'OFF'}
               </button>
-              <div style={{ borderTop: '1px solid var(--border)', margin: '4px 0' }} />
-              <div style={{ padding: '4px 10px' }}>
+              <div style={{ borderTop: '1px solid var(--border)', margin: '4px 6px' }} />
+              <div style={{ padding: '4px 6px' }}>
                 <SampleDataPicker onSelectPreset={(p) => { setToolsOpen(false); onSelectPreset(p); }} />
               </div>
             </div>
           )}
         </div>
 
-        {/* Multi-Format Export Suite Button */}
+        {/* Export Suite Button */}
         <button
           onClick={onOpenExportSuite}
           className="btn btn-secondary btn-xs"
-          style={{ padding: '6px 10px', fontSize: 12, fontWeight: 700, borderRadius: 8, background: 'rgba(124,111,255,0.12)', color: 'var(--accent)', border: '1px solid rgba(124,111,255,0.3)' }}
-          title="Open Multi-Format Export Suite (PDF, LaTeX, Markdown, TXT)"
+          style={{ height: 32, padding: '0 12px', fontSize: 12, fontWeight: 600 }}
+          title="Export PDF, LaTeX, Markdown, TXT, JSON"
         >
-          📥 Export ▾
+          Export ▾
         </button>
 
-        <ShareResumeButton resumeId={resumeId} isPublic={isPublic} onToggle={onVisibilityToggle} />
+        {!isMobile && (
+          <ShareResumeButton resumeId={resumeId} isPublic={isPublic} onToggle={onVisibilityToggle} />
+        )}
 
-        {/* Save Button */}
+        {/* Save Button — crisp high-contrast black text & dark spinner on white Apple CTA */}
         <button
           onClick={onSave}
           disabled={saving}
           className="btn btn-primary btn-xs"
-          style={{ padding: '6px 14px', fontSize: 12, fontWeight: 700, borderRadius: 8 }}
+          style={{
+            height: 32,
+            padding: '0 16px',
+            fontSize: 12,
+            fontWeight: 600,
+            minWidth: 74,
+          }}
         >
-          {saving ? <div className="spinner sm" /> : 'Save'}
+          {saving ? (
+            <>
+              <span
+                className="spinner sm"
+                style={{ borderColor: 'rgba(0,0,0,0.2)', borderTopColor: '#000000' }}
+              />
+              <span>Saving</span>
+            </>
+          ) : saveStatus === 'saved' ? (
+            'Saved ✓'
+          ) : (
+            'Save'
+          )}
         </button>
 
         {/* Logout */}
@@ -323,14 +377,15 @@ function EditorBar({
           onClick={onLogout}
           className="btn btn-ghost btn-xs"
           title="Sign out"
-          style={{ color: 'var(--danger)', padding: '6px' }}
+          aria-label="Sign out"
+          style={{ color: 'var(--text-secondary)', width: 32, height: 32, padding: 0 }}
         >
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
             <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>
           </svg>
         </button>
       </div>
-    </div>
+    </header>
   )
 }
 
@@ -343,10 +398,9 @@ export default function ResumeEditorPage() {
   const [title,          setTitle]          = useState('Untitled Resume')
   const [template,       setTemplate]       = useState(location.state?.template || 'modern')
   const [accentColor,    setAccentColor]    = useState('#2997ff')
-  const [customFont,     setCustomFont]     = useState('"Segoe UI",system-ui,sans-serif')
+  const [customFont,     setCustomFont]     = useState(FONT_OPTIONS[0].font)
   const [editorMode,     setEditorMode]     = useState('form') // 'form' | 'latex'
   
-  // Start completely blank for new resumes; users can load optional Presets from Tools
   const [data,           setData]           = useState(() => JSON.parse(JSON.stringify(DEFAULT_RESUME_DATA)))
   const [latexCode,      setLatexCode]      = useState(() => resumeToLatex(DEFAULT_RESUME_DATA))
   
@@ -365,14 +419,13 @@ export default function ResumeEditorPage() {
   const [showExportSuite, setShowExportSuite]  = useState(false)
   const [showVersionHistory, setShowVersionHistory] = useState(false)
   const [showAtsDrawer,   setShowAtsDrawer]   = useState(false)
-  const [zoom,           setZoom]           = useState(0.82)
+  const [zoom,           setZoom]           = useState(0.76)
   const [splitRatio,     setSplitRatio]     = useState(() => {
-    try { return Number(localStorage.getItem('proresume_split_ratio')) || 48 }
-    catch { return 48 }
+    try { return Number(localStorage.getItem('proresume_split_ratio')) || 47 }
+    catch { return 47 }
   })
   const [isDraggingSplit, setIsDraggingSplit] = useState(false)
 
-  // Mouse & Touch Split Resizing
   const handleMouseDownSplit = useCallback((e) => {
     e.preventDefault()
     setIsDraggingSplit(true)
@@ -382,7 +435,7 @@ export default function ResumeEditorPage() {
     if (!isDraggingSplit) return
     const onMove = (e) => {
       const clientX = e.touches ? e.touches[0].clientX : e.clientX
-      const newRatio = Math.min(Math.max((clientX / window.innerWidth) * 100, 26), 74)
+      const newRatio = Math.min(Math.max((clientX / window.innerWidth) * 100, 28), 72)
       setSplitRatio(newRatio)
       try { localStorage.setItem('proresume_split_ratio', newRatio.toFixed(1)) } catch {}
     }
@@ -400,14 +453,12 @@ export default function ResumeEditorPage() {
     }
   }, [isDraggingSplit])
 
-  // Track viewport resize
   useEffect(() => {
     const onResize = () => setIsMobile(window.innerWidth < 900)
     window.addEventListener('resize', onResize)
     return () => window.removeEventListener('resize', onResize)
   }, [])
 
-  // Show 10-day notice once per session when editing
   useEffect(() => {
     const hasSeen = sessionStorage.getItem('proresume_seen_10day_notice')
     if (!hasSeen) {
@@ -450,7 +501,6 @@ export default function ResumeEditorPage() {
     return () => { active = false }
   }, [id, navigate, location.state?.template])
 
-  // Save callback for auto-save hook
   const saveToDb = useCallback(async (currentData, currentTitle, currentTpl) => {
     if (!user) return
     if (id) {
@@ -471,7 +521,6 @@ export default function ResumeEditorPage() {
     delay: 2000,
   })
 
-  // Mutators
   const handleDataChange = useCallback((newData) => {
     setData(newData)
     setLatexCode(resumeToLatex(newData))
@@ -495,7 +544,6 @@ export default function ResumeEditorPage() {
     setEditorMode(mode)
   }
 
-  // Handle LaTeX compilation to live preview
   const handleLatexCompile = (code) => {
     setLatexCode(code)
     const parsed = latexToResume(code, data)
@@ -504,14 +552,13 @@ export default function ResumeEditorPage() {
   }
 
   const handleApplySummary = (summaryText) => {
-    const updated = {
+    handleDataChange({
       ...data,
       personal: {
         ...data.personal,
         summary: summaryText
       }
-    }
-    handleDataChange(updated)
+    })
   }
 
   const handleApplyBullet = (bulletText) => {
@@ -566,7 +613,6 @@ export default function ResumeEditorPage() {
     if (restoredTitle) handleTitleChange(restoredTitle)
   }
 
-  // Calculate live ATS readiness score
   const atsScore = useMemo(() => {
     let score = 0
     if (data.personal?.fullName) score += 15
@@ -580,12 +626,11 @@ export default function ResumeEditorPage() {
     return Math.min(score, 100)
   }, [data])
 
-  // Manual save
   const handleManualSave = async () => {
     setManualSaving(true)
     try {
       await flushSave(data, title, template)
-      toast.success('Saved successfully to database!')
+      toast.success('Resume saved!')
     } catch {
       toast.error('Save failed')
     } finally {
@@ -597,17 +642,14 @@ export default function ResumeEditorPage() {
     setIsPublic(val)
     if (id) {
       await updateResume(id, { is_public: val })
-      toast.success(val ? 'Resume is now public' : 'Resume is now private')
     }
   }
 
-  // 1-Click Role Presets
   const handleSelectPreset = (presetData) => {
     handleDataChange(presetData)
     toast.success('Sample preset loaded!')
   }
 
-  // Export JSON backup
   const handleExportJSON = () => {
     const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' })
     const url = URL.createObjectURL(blob)
@@ -616,49 +658,46 @@ export default function ResumeEditorPage() {
     a.download = `${title.toLowerCase().replace(/\s+/g, '_')}_backup.json`
     a.click()
     URL.revokeObjectURL(url)
-    toast.success('JSON export downloaded! 📦')
+    toast.success('JSON backup downloaded!')
   }
 
-  // Export Overleaf .tex source
   const handleExportTex = () => {
     const texCode = resumeToLatex(data)
     downloadTexFile(title, texCode)
-    toast.success('Overleaf .tex source downloaded! 📄')
+    toast.success('Overleaf .tex source downloaded!')
   }
 
-  // Sign out handler
   const handleLogout = async () => {
     await signOut()
     logout()
     navigate('/')
-    toast.success('Logged out')
+    toast.success('Signed out')
   }
 
   if (loading) {
     return (
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100vh' }}>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100vh', background: 'var(--bg-primary)' }}>
         <div className="spinner lg" />
       </div>
     )
   }
 
   return (
-    <div style={{ height: '100vh', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
+    <div style={{ height: '100vh', display: 'flex', flexDirection: 'column', overflow: 'hidden', background: 'var(--bg-primary)' }}>
       
-      {/* Auto-Delete Pop-Up Modal */}
+      {/* Modals */}
       <AutoDeleteModal
         isOpen={show10DayNotice}
         onClose={() => setShow10DayNotice(false)}
+        onDownloadPdf={() => setShowExportSuite(true)}
       />
 
-      {/* Cover Letter Generator Modal */}
       <CoverLetterModal
         isOpen={showCoverLetter}
         onClose={() => setShowCoverLetter(false)}
         resumeData={data}
       />
 
-      {/* DevSecOps Security & Leak Scanner Modal */}
       <SecurityScannerModal
         isOpen={showSecurityScanner}
         onClose={() => setShowSecurityScanner(false)}
@@ -666,7 +705,6 @@ export default function ResumeEditorPage() {
         latexCode={latexCode}
       />
 
-      {/* Multi-Language Translator Modal */}
       <ResumeTranslatorModal
         isOpen={showTranslator}
         onClose={() => setShowTranslator(false)}
@@ -674,7 +712,6 @@ export default function ResumeEditorPage() {
         onApplyLocale={handleDataChange}
       />
 
-      {/* Multi-Format Exporter Suite Modal */}
       <ExportSuiteModal
         isOpen={showExportSuite}
         onClose={() => setShowExportSuite(false)}
@@ -682,7 +719,6 @@ export default function ResumeEditorPage() {
         title={title}
       />
 
-      {/* Version History & Snapshots Modal */}
       <VersionHistoryModal
         isOpen={showVersionHistory}
         onClose={() => setShowVersionHistory(false)}
@@ -692,13 +728,10 @@ export default function ResumeEditorPage() {
         onRestoreSnapshot={handleRestoreSnapshot}
       />
 
-      {/* Sticky 10-day retention warning bar */}
+      {/* Sticky 10-day retention bar */}
       <AutoDeleteBanner
         createdAt={createdAt}
-        onDownload={() => {
-          const btn = document.querySelector('[data-export-btn="true"]')
-          if (btn) btn.click()
-        }}
+        onDownloadPdf={() => setShowExportSuite(true)}
       />
 
       {/* Top Bar */}
@@ -709,8 +742,7 @@ export default function ResumeEditorPage() {
         onTemplateChange={handleTemplateChange}
         onSave={handleManualSave}
         saving={manualSaving || autoSaveStatus === 'saving'}
-        onTogglePreview={() => setPreviewVisible(v => !v)}
-        previewVisible={previewVisible}
+        saveStatus={autoSaveStatus}
         resumeId={id}
         isPublic={isPublic}
         onVisibilityToggle={handleVisibilityToggle}
@@ -721,13 +753,9 @@ export default function ResumeEditorPage() {
         resumeData={data}
         onApplySummary={handleApplySummary}
         onApplyBullet={handleApplyBullet}
-        onExportJSON={handleExportJSON}
-        zoom={zoom}
-        setZoom={setZoom}
         onOpenCoverLetter={() => setShowCoverLetter(true)}
         editorMode={editorMode}
         onToggleEditorMode={handleToggleEditorMode}
-        onExportTex={handleExportTex}
         onToggleAts={() => setShowAtsDrawer(!showAtsDrawer)}
         atsScore={atsScore}
         onOpenSecurityScanner={() => setShowSecurityScanner(true)}
@@ -739,7 +767,7 @@ export default function ResumeEditorPage() {
         onBackDashboard={() => navigate('/dashboard')}
       />
 
-      {/* Desktop ATS Breakdown Drawer */}
+      {/* Desktop ATS Breakdown Modal */}
       {!isMobile && showAtsDrawer && (
         <div style={{
           position: 'fixed', inset: 0, zIndex: 950,
@@ -765,10 +793,10 @@ export default function ResumeEditorPage() {
       {/* Mobile tabs */}
       {isMobile && <EditorMobileTabs activeTab={mobileTab} onChange={setMobileTab} />}
 
-      {/* Main editor area */}
+      {/* Main split workspace */}
       <div style={{ flex: 1, display: 'flex', overflow: 'hidden', position: 'relative' }}>
         
-        {/* FORM / LATEX CODE PANEL */}
+        {/* FORM / LATEX PANEL */}
         {editorMode === 'form' ? (
           <div
             className="editor-form-panel"
@@ -777,26 +805,26 @@ export default function ResumeEditorPage() {
               width: (!isMobile && previewVisible) ? `${splitRatio}%` : '100%',
               display: (isMobile && mobileTab !== 'form') ? 'none' : 'flex',
               flexDirection: 'column',
-              overflowY: 'auto',
-              borderRight: (!isMobile && previewVisible) ? 'none' : 'none',
+              overflow: 'hidden',
               background: 'var(--bg-primary)',
             }}
           >
-            {/* ATS Job Matcher Collapsible Widget */}
-            <div style={{ padding: '16px 20px 0' }}>
-              <JobDescriptionMatcher
-                currentSkills={[
-                  ...(data.skills?.technical || []),
-                  ...(data.skills?.soft || []),
-                  ...(data.skills?.languages || [])
-                ]}
-                resumeData={data}
-                onAddSkill={handleAddMissingSkill}
-                onAddMultipleSkills={handleAddMultipleSkills}
-              />
-            </div>
-
-            <ResumeForm data={data} onChange={handleDataChange} />
+            <ResumeForm
+              data={data}
+              onChange={handleDataChange}
+              topWidget={
+                <JobDescriptionMatcher
+                  currentSkills={[
+                    ...(data.skills?.technical || []),
+                    ...(data.skills?.soft || []),
+                    ...(data.skills?.languages || [])
+                  ]}
+                  resumeData={data}
+                  onAddSkill={handleAddMissingSkill}
+                  onAddMultipleSkills={handleAddMultipleSkills}
+                />
+              }
+            />
           </div>
         ) : (
           <div
@@ -806,7 +834,6 @@ export default function ResumeEditorPage() {
               display: (isMobile && mobileTab !== 'latex') ? 'none' : 'flex',
               flexDirection: 'column',
               height: '100%',
-              borderRight: (!isMobile && previewVisible) ? 'none' : 'none',
             }}
           >
             <LatexEditor
@@ -819,14 +846,14 @@ export default function ResumeEditorPage() {
           </div>
         )}
 
-        {/* DRAGGABLE SPLIT-PANE DIVIDER (Overleaf style) */}
+        {/* DRAGGABLE SPLIT-PANE DIVIDER */}
         {!isMobile && previewVisible && (
           <div
             onMouseDown={handleMouseDownSplit}
             style={{
-              width: 8,
+              width: 6,
               cursor: 'col-resize',
-              background: isDraggingSplit ? 'var(--accent)' : 'transparent',
+              background: isDraggingSplit ? 'var(--accent)' : 'var(--bg-secondary)',
               borderLeft: '1px solid var(--border)',
               borderRight: '1px solid var(--border)',
               display: 'flex',
@@ -837,9 +864,9 @@ export default function ResumeEditorPage() {
               transition: 'background 0.15s',
               flexShrink: 0
             }}
-            title="Drag to resize Visual/LaTeX Editor and Preview panes"
+            title="Drag to resize editor and preview"
           >
-            <div style={{ width: 2, height: 28, borderRadius: 2, background: 'rgba(255,255,255,0.25)' }} />
+            <div style={{ width: 2, height: 32, borderRadius: 2, background: 'rgba(255,255,255,0.22)' }} />
           </div>
         )}
 
@@ -850,130 +877,140 @@ export default function ResumeEditorPage() {
             style={{
               flex: !isMobile ? `${100 - splitRatio} 0 0` : 1,
               width: !isMobile ? `${100 - splitRatio}%` : '100%',
-              background: '#090d14',
+              background: '#070709',
               overflowY: 'auto',
+              overflowX: 'auto',
               display: 'flex',
               flexDirection: 'column',
               alignItems: 'center',
-              padding: '20px 16px 70px',
+              padding: '16px 20px 60px',
               position: 'relative',
             }}
           >
-            {/* Advanced Theme Customizer & Zoom Bar */}
+            {/* Apple Frosted Preview Customizer Toolbar */}
             <div style={{
-              position: 'sticky', top: 0, zIndex: 20,
-              background: 'rgba(13, 17, 23, 0.94)', backdropFilter: 'blur(16px)',
-              border: '1px solid var(--border)', borderRadius: 14,
-              padding: '8px 16px', display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-              gap: 12, marginBottom: 18, boxShadow: 'var(--shadow-lg)', flexWrap: 'wrap'
+              position: 'sticky',
+              top: 0,
+              zIndex: 20,
+              background: 'rgba(18, 18, 22, 0.85)',
+              backdropFilter: 'saturate(180%) blur(20px)',
+              WebkitBackdropFilter: 'saturate(180%) blur(20px)',
+              border: '1px solid var(--border-light)',
+              borderRadius: 980,
+              padding: '6px 14px',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: 12,
+              marginBottom: 20,
+              boxShadow: 'var(--shadow-md)',
+              flexWrap: 'wrap',
+              maxWidth: '100%'
             }}>
-              
-              {/* Color Palette Switcher */}
-              <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                <span style={{ fontSize: 11, color: 'var(--text-muted)', fontWeight: 600 }}>Palette:</span>
-                <div style={{ display: 'flex', gap: 4 }}>
-                  {ACCENT_PALETTES.map(p => (
-                    <button
-                      key={p.id}
-                      onClick={() => setAccentColor(p.color)}
-                      style={{
-                        width: 20, height: 20, borderRadius: '50%',
-                        background: p.color, border: accentColor === p.color ? '2px solid #fff' : '2px solid transparent',
-                        cursor: 'pointer', boxShadow: accentColor === p.color ? `0 0 8px ${p.color}` : 'none',
-                        transition: 'all 0.15s'
-                      }}
-                      title={p.name}
-                    />
-                  ))}
-                </div>
+              {/* Accent Palette */}
+              <div style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
+                {ACCENT_PALETTES.map(p => (
+                  <button
+                    key={p.id}
+                    onClick={() => setAccentColor(p.color)}
+                    style={{
+                      width: 16,
+                      height: 16,
+                      borderRadius: '50%',
+                      background: p.color,
+                      border: accentColor === p.color ? '2px solid #ffffff' : '1.5px solid transparent',
+                      cursor: 'pointer',
+                      boxShadow: accentColor === p.color ? `0 0 8px ${p.color}` : 'none',
+                      transition: 'transform 0.15s',
+                      transform: accentColor === p.color ? 'scale(1.15)' : 'scale(1)',
+                    }}
+                    title={p.name}
+                    aria-label={`Select ${p.name} accent color`}
+                  />
+                ))}
               </div>
+
+              <div style={{ width: 1, height: 16, background: 'var(--border-light)' }} />
 
               {/* Font Switcher */}
-              <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                <span style={{ fontSize: 11, color: 'var(--text-muted)', fontWeight: 600 }}>Font:</span>
-                <select
-                  value={customFont}
-                  onChange={e => setCustomFont(e.target.value)}
-                  style={{
-                    background: 'var(--bg-elevated)', border: '1px solid var(--border)',
-                    color: 'var(--text-primary)', fontSize: 11.5, borderRadius: 6,
-                    padding: '3px 8px', cursor: 'pointer'
-                  }}
-                >
-                  {FONT_OPTIONS.map(f => (
-                    <option key={f.id} value={f.font}>{f.name}</option>
-                  ))}
-                </select>
-              </div>
+              <select
+                value={customFont}
+                onChange={e => setCustomFont(e.target.value)}
+                aria-label="Resume font"
+                style={{
+                  background: 'rgba(255,255,255,0.06)',
+                  border: '1px solid var(--border)',
+                  color: 'var(--text-primary)',
+                  fontSize: 11.5,
+                  fontWeight: 500,
+                  borderRadius: 980,
+                  padding: '4px 24px 4px 10px',
+                  cursor: 'pointer',
+                  appearance: 'none',
+                  WebkitAppearance: 'none',
+                  backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='%23a8a8b2' stroke-width='2.2'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E")`,
+                  backgroundRepeat: 'no-repeat',
+                  backgroundPosition: 'right 8px center',
+                }}
+              >
+                {FONT_OPTIONS.map(f => (
+                  <option key={f.id} value={f.font}>{f.name}</option>
+                ))}
+              </select>
 
-              {/* QR Code & Translation Toggles */}
-              <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                <button
-                  onClick={() => setShowQrCode(!showQrCode)}
-                  className="btn btn-ghost btn-xs"
-                  style={{
-                    padding: '3px 8px', fontSize: 11.5,
-                    background: showQrCode ? 'rgba(124,111,255,0.2)' : 'transparent',
-                    color: showQrCode ? 'var(--accent)' : 'var(--text-secondary)',
-                    border: '1px solid var(--border)', borderRadius: 6
-                  }}
-                  title="Toggle Portfolio QR Code on Resume Header"
-                >
-                  📱 QR Code {showQrCode ? 'ON' : 'OFF'}
-                </button>
+              {/* QR Toggle */}
+              <button
+                onClick={() => setShowQrCode(!showQrCode)}
+                className="btn btn-ghost btn-xs"
+                style={{
+                  padding: '4px 10px',
+                  fontSize: 11.5,
+                  fontWeight: 500,
+                  background: showQrCode ? 'rgba(41,151,255,0.16)' : 'rgba(255,255,255,0.04)',
+                  color: showQrCode ? 'var(--accent)' : 'var(--text-secondary)',
+                  border: '1px solid var(--border)',
+                  borderRadius: 980,
+                }}
+                title="Toggle Portfolio QR Code on Resume Header"
+              >
+                QR {showQrCode ? 'ON' : 'OFF'}
+              </button>
 
-                <button
-                  onClick={() => setShowTranslator(true)}
-                  className="btn btn-ghost btn-xs"
-                  style={{
-                    padding: '3px 8px', fontSize: 11.5,
-                    color: 'var(--text-secondary)',
-                    border: '1px solid var(--border)', borderRadius: 6
-                  }}
-                  title="Multi-Language Resume Localizer"
-                >
-                  🌍 Translate
-                </button>
-              </div>
+              <div style={{ width: 1, height: 16, background: 'var(--border-light)' }} />
 
               {/* Zoom Controls */}
-              <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                <span style={{ fontSize: 11, color: 'var(--text-muted)', fontWeight: 600 }}>Zoom:</span>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
                 <button
                   onClick={() => setZoom(z => Math.max(0.5, Number((z - 0.05).toFixed(2))))}
                   className="btn btn-ghost btn-xs"
-                  style={{ padding: '2px 6px', fontSize: 12 }}
+                  style={{ padding: '2px 7px', fontSize: 13, color: 'var(--text-primary)' }}
+                  aria-label="Zoom out"
                 >
                   −
                 </button>
-                <span style={{ fontSize: 11.5, fontWeight: 700, minWidth: 32, textAlign: 'center' }}>
+                <span style={{ fontSize: 11.5, fontWeight: 600, minWidth: 36, textAlign: 'center', color: 'var(--text-secondary)' }}>
                   {Math.round(zoom * 100)}%
                 </span>
                 <button
-                  onClick={() => setZoom(z => Math.min(1.2, Number((z + 0.05).toFixed(2))))}
+                  onClick={() => setZoom(z => Math.min(1.1, Number((z + 0.05).toFixed(2))))}
                   className="btn btn-ghost btn-xs"
-                  style={{ padding: '2px 6px', fontSize: 12 }}
+                  style={{ padding: '2px 7px', fontSize: 13, color: 'var(--text-primary)' }}
+                  aria-label="Zoom in"
                 >
                   +
                 </button>
                 <button
-                  onClick={() => setZoom(0.82)}
+                  onClick={() => setZoom(0.76)}
                   className="btn btn-ghost btn-xs"
-                  style={{ fontSize: 10.5, color: 'var(--accent)' }}
+                  style={{ fontSize: 11, color: 'var(--accent)', padding: '2px 6px' }}
                 >
                   Reset
                 </button>
               </div>
-
             </div>
 
-            {/* Document Paper Container */}
-            <div style={{
-              background: '#fff', borderRadius: 4,
-              boxShadow: '0 25px 70px rgba(0, 0, 0, 0.75)',
-              display: 'flex', flexDirection: 'column', alignItems: 'center',
-              position: 'relative'
-            }}>
+            {/* Clean Single Paper Sheet Canvas (No double white box) */}
+            <div style={{ display: 'flex', justifyContent: 'center', width: '100%' }}>
               <ResumePreview
                 data={data}
                 template={template}
@@ -984,16 +1021,22 @@ export default function ResumeEditorPage() {
               />
             </div>
 
-            {/* Page Count Indicator */}
+            {/* Page Indicator */}
             <div style={{
-              marginTop: 18, fontSize: 11.5, color: 'var(--text-muted)',
-              display: 'flex', alignItems: 'center', gap: 6,
-              background: 'rgba(255,255,255,0.04)', padding: '4px 12px', borderRadius: 20
+              marginTop: 22,
+              fontSize: 11.5,
+              color: 'var(--text-secondary)',
+              display: 'flex',
+              alignItems: 'center',
+              gap: 6,
+              background: 'rgba(255,255,255,0.04)',
+              border: '1px solid var(--border)',
+              padding: '5px 14px',
+              borderRadius: 980
             }}>
               <span style={{ color: 'var(--success)' }}>●</span>
-              <span>Page 1 of 1 — Optimal Recruiter Length</span>
+              <span>Page 1 of 1 — Optimal ATS Length</span>
             </div>
-
           </div>
         )}
 

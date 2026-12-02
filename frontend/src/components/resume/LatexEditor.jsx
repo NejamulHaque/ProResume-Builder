@@ -24,6 +24,7 @@ export default function LatexEditor({
   const [lastCompiledAt, setLastCompiledAt] = useState(new Date().toLocaleTimeString())
   const [logsOpen, setLogsOpen] = useState(false)
   const textareaRef = useRef(null)
+  const lastCompiledCodeRef = useRef(latexCode)
 
   // Handle recompile
   const handleRecompile = () => {
@@ -57,10 +58,11 @@ export default function LatexEditor({
     }
   }
 
-  // Auto-compile debounced on typing
+  // Auto-compile debounced only when latexCode changes
   useEffect(() => {
-    if (!autoCompile) return
+    if (!autoCompile || latexCode === lastCompiledCodeRef.current) return
     const timer = setTimeout(() => {
+      lastCompiledCodeRef.current = latexCode
       if (onCompile) onCompile(latexCode)
       setLastCompiledAt(new Date().toLocaleTimeString())
     }, 1100)

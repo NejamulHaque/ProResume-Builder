@@ -9,13 +9,16 @@ export default function ShareResumeButton({ resumeId, isPublic, onToggle }) {
   const shareUrl = `${window.location.origin}/resume/view/${resumeId}`
 
   const handleToggle = async () => {
-    if (!resumeId) { toast.error('Save your resume first'); return }
+    if (!resumeId) {
+      toast.error('Save your resume first to enable sharing')
+      return
+    }
     setLoading(true)
     try {
       const { error } = await updateResume(resumeId, { is_public: !isPublic })
       if (error) throw error
       onToggle(!isPublic)
-      toast.success(isPublic ? 'Resume is now private' : 'Resume is now public — share link is live!')
+      toast.success(isPublic ? 'Resume is now private' : 'Resume is now public — share link ready!')
     } catch (e) {
       toast.error('Failed to update: ' + e.message)
     } finally {
@@ -27,41 +30,40 @@ export default function ShareResumeButton({ resumeId, isPublic, onToggle }) {
     try {
       await navigator.clipboard.writeText(shareUrl)
       setCopied(true)
-      toast.success('Link copied!')
+      toast.success('Public link copied!')
       setTimeout(() => setCopied(false), 2000)
     } catch {
-      toast.error('Could not copy — try manually')
+      toast.error('Could not copy link')
     }
   }
 
   return (
-    <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-      {/* Toggle public/private */}
+    <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
       <button
         onClick={handleToggle}
         disabled={loading}
-        className={`btn btn-sm ${isPublic ? 'btn-success' : 'btn-secondary'}`}
+        className={`btn btn-xs ${isPublic ? 'btn-success' : 'btn-secondary'}`}
+        style={{ height: 32, padding: '0 12px', fontSize: 12, fontWeight: 600 }}
+        title={isPublic ? 'Publicly viewable — click to make private' : 'Private — click to publish shareable link'}
       >
-        {loading ? <div className="spinner sm" /> : (
-          isPublic
-            ? <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-            : <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+        {loading ? (
+          <div className="spinner sm" />
+        ) : isPublic ? (
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+        ) : (
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
         )}
-        {isPublic ? 'Public' : 'Private'}
+        <span>{isPublic ? 'Public' : 'Private'}</span>
       </button>
 
-      {/* Copy link (only when public) */}
-      {isPublic && (
+      {isPublic && resumeId && (
         <button
           onClick={handleCopy}
-          className="btn btn-sm btn-secondary"
+          className="btn btn-xs btn-secondary"
+          style={{ height: 32, padding: '0 10px', fontSize: 11.5, fontWeight: 600 }}
           title={shareUrl}
         >
-          {copied
-            ? <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--success)" strokeWidth="2"><polyline points="20 6 9 17 4 12"/></svg>
-            : <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
-          }
-          {copied ? 'Copied!' : 'Copy link'}
+          {copied ? '✓ Copied' : 'Copy Link'}
         </button>
       )}
     </div>

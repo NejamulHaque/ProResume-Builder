@@ -101,9 +101,11 @@ export default function JobDescriptionMatcher({ currentSkills = [], resumeData, 
 
   return (
     <div style={{
-      background: 'var(--bg-card)', border: '1px solid var(--border)',
-      borderRadius: 'var(--radius-md)', padding: '14px 16px', marginBottom: 16,
-      boxShadow: 'var(--shadow-sm)'
+      background: 'var(--bg-card)',
+      border: '1px solid var(--border)',
+      borderRadius: 14,
+      padding: '12px 16px',
+      marginBottom: 20,
     }}>
       <button
         onClick={() => setIsOpen(!isOpen)}
@@ -113,15 +115,25 @@ export default function JobDescriptionMatcher({ currentSkills = [], resumeData, 
           padding: 0, fontFamily: 'var(--font-body)', color: 'var(--text-primary)'
         }}
       >
-        <div style={{ display: 'flex', alignItems: 'center', gap: 9 }}>
-          <span style={{ fontSize: 16 }}>🎯</span>
-          <span style={{ fontSize: 13.5, fontWeight: 700 }}>ATS Job Matcher & Keyword Gap Injector</span>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+          <span style={{
+            width: 26, height: 26, borderRadius: 7,
+            background: 'rgba(41, 151, 255, 0.12)', color: 'var(--accent)',
+            display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0
+          }}>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+              <circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>
+            </svg>
+          </span>
+          <span style={{ fontSize: 13, fontWeight: 600, letterSpacing: '-0.01em' }}>
+            ATS Job Matcher &amp; Keyword Gap Injector
+          </span>
           {jobText && (
             <span style={{
-              fontSize: 11, fontWeight: 800, padding: '2px 9px', borderRadius: 100,
-              background: matchPercentage >= 70 ? 'rgba(61,224,160,0.15)' : 'rgba(255,179,71,0.15)',
+              fontSize: 11, fontWeight: 600, padding: '2px 9px', borderRadius: 980,
+              background: matchPercentage >= 70 ? 'rgba(48,209,88,0.14)' : 'rgba(255,159,10,0.14)',
               color: matchPercentage >= 70 ? 'var(--success)' : 'var(--warning)',
-              border: `1px solid ${matchPercentage >= 70 ? 'rgba(61,224,160,0.3)' : 'rgba(255,179,71,0.3)'}`
+              border: `1px solid ${matchPercentage >= 70 ? 'rgba(48,209,88,0.28)' : 'rgba(255,159,10,0.28)'}`
             }}>
               {matchPercentage}% Match
             </span>
@@ -129,7 +141,7 @@ export default function JobDescriptionMatcher({ currentSkills = [], resumeData, 
         </div>
         <svg
           width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
-          style={{ transform: isOpen ? 'rotate(180deg)' : 'none', transition: '0.2s', color: 'var(--text-muted)' }}
+          style={{ transform: isOpen ? 'rotate(180deg)' : 'none', transition: '0.2s', color: 'var(--text-secondary)' }}
         >
           <polyline points="6 9 12 15 18 9"/>
         </svg>
