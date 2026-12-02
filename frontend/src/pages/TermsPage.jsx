@@ -1,8 +1,10 @@
 import { Link } from 'react-router-dom'
 import { useSeo } from '../lib/seo.js'
+import { useAuth } from '../hooks/useAuth.jsx'
 import { PORTFOLIO_URL, CONTACT_EMAIL, GITHUB_REPO_URL } from '../lib/constants.js'
 
 export default function TermsPage() {
+  const { user } = useAuth()
   useSeo({
     title: 'Terms of Service',
     description: 'Smart ATS Resume Architect Terms of Service: Open-source MIT usage guidelines, acceptable use, and candidate data privacy.',
@@ -43,8 +45,8 @@ export default function TermsPage() {
           <Link to="/" className="btn btn-ghost btn-sm">
             Overview
           </Link>
-          <Link to="/auth" className="btn btn-primary btn-sm">
-            Start Free
+          <Link to={user ? '/resume/new' : '/auth'} state={user ? undefined : { redirectTo: '/resume/new' }} className="btn btn-primary btn-sm">
+            {user ? 'Create Resume' : 'Start Free'}
           </Link>
         </div>
       </header>

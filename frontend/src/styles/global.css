@@ -534,9 +534,7 @@ select.input {
   .editor-bar { padding: 0 12px; gap: 8px; }
   .editor-bar-title { max-width: 130px; font-size: 13px !important; }
   .editor-bar-actions { gap: 6px; }
-  .editor-form-panel  { width: 100% !important; }
-  .editor-preview-panel { display: none !important; }
-  .editor-preview-panel.show { display: flex !important; }
+  .editor-form-panel { width: 100% !important; }
 }
 
 /* ── Touch improvements ──────────────────────────── */

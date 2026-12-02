@@ -4,8 +4,13 @@ import { getPublicResume, supabase } from '../lib/supabase.js'
 import ResumePreview, { ResumePrintTarget } from '../components/resume/ResumePreview.jsx'
 import ExportButton from '../components/resume/ExportButton.jsx'
 
+import { useAuth } from '../hooks/useAuth.jsx'
+
 export default function PublicResumePage() {
   const { id } = useParams()
+  const { user } = useAuth()
+  const createHref = user ? '/resume/new' : '/auth'
+  const createState = user ? undefined : { redirectTo: '/resume/new' }
   const [resume,  setResume]  = useState(null)
   const [loading, setLoading] = useState(true)
   const [error,   setError]   = useState('')
@@ -131,7 +136,7 @@ export default function PublicResumePage() {
             {resume.title}
           </span>
           <ExportButton title={resume.title} />
-          <Link to="/auth" className="btn btn-primary btn-sm">
+          <Link to={createHref} state={createState} className="btn btn-primary btn-sm">
             Create Free Resume →
           </Link>
         </div>
@@ -167,7 +172,7 @@ export default function PublicResumePage() {
         <p style={{ color: 'var(--text-secondary)', fontSize: 14, marginBottom: 18 }}>
           Engineered with Smart ATS Resume Architect • 100% Free &amp; Open Source
         </p>
-        <Link to="/auth" className="btn btn-primary btn-lg">
+        <Link to={createHref} state={createState} className="btn btn-primary btn-lg">
           Create Your Free Resume →
         </Link>
       </footer>

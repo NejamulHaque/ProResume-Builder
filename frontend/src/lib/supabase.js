@@ -181,22 +181,33 @@ export async function updateProfile(userId, updates) {
 // ─── Resumes ───────────────────────────────────────────────────────────────
 
 export async function listResumes(userId) {
+  const localItems = getLocalResumes().filter(r => !r.user_id || r.user_id === userId)
   if (!isLiveSupabase) {
-    const items = getLocalResumes()
-    return { data: items, error: null }
+    return { data: localItems, error: null }
   }
 
-  return supabase
-    .from('resumes')
-    .select('id, user_id, title, template, is_public, created_at, updated_at')
-    .eq('user_id', userId)
-    .order('updated_at', { ascending: false })
+  try {
+    const res = await supabase
+      .from('resumes')
+      .select('id, user_id, title, template, is_public, created_at, updated_at')
+      .eq('user_id', userId)
+      .order('updated_at', { ascending: false })
+
+    if (res.error) throw res.error
+    const remoteIds = new Set((res.data || []).map(r => r.id))
+    const merged = [...(res.data || []), ...localItems.filter(l => !remoteIds.has(l.id))]
+    return { data: merged, error: null }
+  } catch (e) {
+    return { data: localItems, error: null }
+  }
 }
 
 export const getResumes = listResumes
 
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+
 export async function getResume(id) {
-  if (!isLiveSupabase) {
+  if (!isLiveSupabase || !UUID_RE.test(id)) {
     const items = getLocalResumes()
     const found = items.find(r => r.id === id)
     return { data: found || null, error: found ? null : { message: 'Resume not found' } }
@@ -210,7 +221,7 @@ export async function getResume(id) {
 }
 
 export async function getPublicResume(id) {
-  if (!isLiveSupabase) {
+  if (!isLiveSupabase || !UUID_RE.test(id)) {
     const items = getLocalResumes()
     const found = items.find(r => r.id === id)
     return { data: found || null, error: found ? null : { message: 'Public resume not found' } }
@@ -225,38 +236,51 @@ export async function getPublicResume(id) {
 }
 
 export async function createResume(userId, title, template, data) {
-  if (!isLiveSupabase) {
-    const newResume = {
-      id: 'res-' + Math.random().toString(36).slice(2, 10),
-      user_id: userId,
-      title: title || 'Untitled Resume',
-      template: template || 'modern',
-      data: data || {},
-      is_public: false,
-      created_at: new Date().toISOString(),
-      updated_at: new Date().toISOString(),
-    }
-    const items = getLocalResumes()
-    items.unshift(newResume)
-    setLocalResumes(items)
-    return { data: newResume, error: null }
+  const newLocalResume = {
+    id: 'res-' + Math.random().toString(36).slice(2, 10),
+    user_id: userId,
+    title: title || 'Untitled Resume',
+    template: template || 'modern',
+    data: data || {},
+    is_public: false,
+    created_at: new Date().toISOString(),
+    updated_at: new Date().toISOString(),
   }
 
-  return supabase
-    .from('resumes')
-    .insert([{
-      user_id:   userId,
-      title:     title    || 'Untitled Resume',
-      template:  template || 'modern',
-      data:      data     || {},
-      is_public: false,
-    }])
-    .select()
-    .single()
+  if (!isLiveSupabase) {
+    const items = getLocalResumes()
+    items.unshift(newLocalResume)
+    setLocalResumes(items)
+    return { data: newLocalResume, error: null }
+  }
+
+  try {
+    const res = await supabase
+      .from('resumes')
+      .insert([{
+        user_id:   userId,
+        title:     title    || 'Untitled Resume',
+        template:  template || 'modern',
+        data:      data     || {},
+        is_public: false,
+      }])
+      .select()
+      .single()
+
+    if (!res.error && res.data) return res
+  } catch (e) {
+    console.warn('[Supabase] createResume falling back to local:', e)
+  }
+
+  // Offline / RLS fallback
+  const items = getLocalResumes()
+  items.unshift(newLocalResume)
+  setLocalResumes(items)
+  return { data: newLocalResume, error: null }
 }
 
 export async function updateResume(id, updates) {
-  if (!isLiveSupabase) {
+  if (!isLiveSupabase || !UUID_RE.test(id)) {
     const items = getLocalResumes()
     const idx = items.findIndex(r => r.id === id)
     if (idx !== -1) {
@@ -276,16 +300,23 @@ export async function updateResume(id, updates) {
 }
 
 export async function deleteResume(id) {
-  if (!isLiveSupabase) {
-    const items = getLocalResumes().filter(r => r.id !== id)
-    setLocalResumes(items)
+  // Always clean up local storage copy so cached/local items never reappear
+  const remainingLocal = getLocalResumes().filter(r => r.id !== id)
+  setLocalResumes(remainingLocal)
+
+  if (!isLiveSupabase || !UUID_RE.test(id)) {
     return { error: null }
   }
 
-  return supabase
-    .from('resumes')
-    .delete()
-    .eq('id', id)
+  try {
+    const { error } = await supabase
+      .from('resumes')
+      .delete()
+      .eq('id', id)
+    return { error }
+  } catch (e) {
+    return { error: e }
+  }
 }
 
 export async function duplicateResume(id, userId) {

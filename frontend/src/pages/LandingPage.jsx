@@ -169,7 +169,7 @@ export default function LandingPage() {
     if (user) {
       navigate('/resume/new', tpl ? { state: { template: tpl } } : undefined)
     } else {
-      navigate('/auth', tpl ? { state: { template: tpl } } : undefined)
+      navigate('/auth', { state: { redirectTo: '/resume/new', ...(tpl ? { template: tpl } : {}) } })
     }
   }
 

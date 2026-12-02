@@ -1,5 +1,5 @@
-import { lazy, Suspense } from 'react'
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
+import { lazy, Suspense, useEffect } from 'react'
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom'
 import { Toaster } from 'react-hot-toast'
 import { AuthProvider } from './hooks/AuthProvider.jsx'
 import { useAuth }     from './hooks/useAuth.jsx'
@@ -16,6 +16,14 @@ const PrivacyPolicyPage  = lazy(() => import('./pages/PrivacyPolicyPage.jsx'))
 const TermsPage          = lazy(() => import('./pages/TermsPage.jsx'))
 const NotFoundPage       = lazy(() => import('./pages/NotFoundPage.jsx'))
 
+function ScrollToTop() {
+  const { pathname } = useLocation()
+  useEffect(() => {
+    window.scrollTo(0, 0)
+  }, [pathname])
+  return null
+}
+
 function ProtectedRoute({ children }) {
   const { user, loading } = useAuth()
   if (loading) return <FullPageSpinner />
@@ -24,8 +32,12 @@ function ProtectedRoute({ children }) {
 
 function PublicRoute({ children }) {
   const { user, loading } = useAuth()
+  const location = useLocation()
   if (loading) return <FullPageSpinner />
-  return !user ? children : <Navigate to="/dashboard" replace />
+  if (!user) return children
+
+  const target = location.state?.redirectTo || (location.state?.template ? '/resume/new' : '/dashboard')
+  return <Navigate to={target} state={location.state?.template ? { template: location.state.template } : undefined} replace />
 }
 
 function FullPageSpinner() {
@@ -63,6 +75,7 @@ export default function App() {
   return (
     <AuthProvider>
       <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+        <ScrollToTop />
         <AppRoutes />
         <CookieConsent />
         <Toaster

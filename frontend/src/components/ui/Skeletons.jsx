@@ -31,7 +31,7 @@ export function ResumeCardSkeleton() {
 // ── Stats grid skeleton ────────────────────────────────────────────────────
 export function StatsGridSkeleton() {
   return (
-    <div className="grid-3" style={{ marginBottom: 28 }}>
+    <div className="grid-3 stats-grid-wrap" style={{ marginBottom: 28 }}>
       {[...Array(3)].map((_, i) => (
         <div key={i} className="card" style={{ display: 'flex', alignItems: 'center', gap: 16, padding: '18px 20px' }}>
           <div className="skeleton" style={{ width: 44, height: 44, borderRadius: 12, flexShrink: 0 }} />

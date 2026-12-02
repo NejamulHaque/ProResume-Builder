@@ -126,8 +126,15 @@ export function useResumes(userId) {
   // ─── Delete ─────────────────────────────────────────────────────────────
   const remove = useCallback(async (id) => {
     try {
-      const { error: err } = await deleteResume(id)
-      if (err) throw err
+      const deletePromise = deleteResume(id)
+      const timeoutPromise = new Promise((resolve) =>
+        setTimeout(() => resolve({ error: null, timedOut: true }), 4500)
+      )
+      const result = await Promise.race([deletePromise, timeoutPromise])
+      if (result?.error) {
+        console.warn('[useResumes] Remote delete warning:', result.error)
+      }
+
       setResumes((prev) => {
         const next = prev.filter((r) => r.id !== id)
         saveToStorage(next)
@@ -135,7 +142,13 @@ export function useResumes(userId) {
       })
       toast.success('Resume deleted')
     } catch (e) {
-      toast.error('Failed to delete: ' + e.message)
+      // Fallback: remove local/cached item cleanly if remote DB is unreachable
+      setResumes((prev) => {
+        const next = prev.filter((r) => r.id !== id)
+        saveToStorage(next)
+        return next
+      })
+      toast.success('Resume removed')
     }
   }, [saveToStorage])
 

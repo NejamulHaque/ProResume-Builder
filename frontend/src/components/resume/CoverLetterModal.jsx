@@ -1,57 +1,31 @@
-import { useState, useMemo } from 'react'
+import { useState, useMemo, useEffect } from 'react'
 import { toast } from 'react-hot-toast'
-
-const IRUS_AI_URL = 'https://irus-ai.onrender.com'
+import { generateCoverLetter } from '../../lib/aiEngine.js'
+import { IRUS_AI_URL } from '../../lib/constants.js'
 
 export default function CoverLetterModal({ isOpen, onClose, resumeData }) {
-  const [targetRole,    setTargetRole]    = useState(resumeData.personal?.title || 'Senior Software Engineer')
-  const [companyName,   setCompanyName]   = useState('Google')
+  const [targetRole,    setTargetRole]    = useState(resumeData.personal?.title || 'Software Engineer')
+  const [companyName,   setCompanyName]   = useState('Acme Corp')
   const [hiringManager, setHiringManager] = useState('Hiring Team')
   const [tone,          setTone]          = useState('confident')
   const [copied,        setCopied]        = useState(false)
 
-  const candidateName = resumeData.personal?.fullName || 'Nejamul Haque'
-  const email = resumeData.personal?.email || 'nejamulhaque.works@gmail.com'
-  const phone = resumeData.personal?.phone || ''
-  const location = resumeData.personal?.location || ''
-  const skills = [
-    ...(resumeData.skills?.technical || []).slice(0, 5),
-    ...(resumeData.skills?.soft || []).slice(0, 2)
-  ].join(', ') || 'cloud infrastructure, React, Node.js, and distributed systems'
+  useEffect(() => {
+    if (resumeData.personal?.title) {
+      setTargetRole(resumeData.personal.title)
+    }
+  }, [resumeData.personal?.title])
 
-  const topExperience = resumeData.experience?.[0] || {
-    company: 'Tech Innovations',
-    role: targetRole,
-    bullets: ['Engineered scalable microservices handling 10M+ requests daily with 99.99% uptime.']
-  }
+  const candidateName = resumeData.personal?.fullName?.trim() || 'Candidate'
 
   const letterBody = useMemo(() => {
-    const today = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })
-    const contactLine = [email, phone, location].filter(Boolean).join(' | ')
-
-    return `${candidateName}
-${contactLine}
-
-${today}
-
-To: ${hiringManager}
-${companyName}
-
-Dear ${hiringManager},
-
-I am writing to express my strong enthusiasm for the ${targetRole} role at ${companyName}. With extensive experience in architecting high-performance systems and leading strategic development with ${skills}, I am eager to contribute to ${companyName}'s innovative mission.
-
-In my recent work as ${topExperience.role || targetRole} at ${topExperience.company || 'my previous organization'}, I successfully spearheaded core architectural improvements that directly boosted reliability and feature delivery velocity. Specifically, ${topExperience.bullets?.[0] || 'I delivered mission-critical applications that scaled seamlessly to support high-volume user traffic.'}
-
-What draws me specifically to ${companyName} is your dedication to engineering excellence and scalable impact. I thrive in collaborative, fast-paced environments where solving complex problems drives tangible product value. My technical skill set in ${skills}, combined with my passion for clean code and proactive ownership, aligns directly with what your team needs.
-
-I would welcome the opportunity to discuss how my background, technical problem-solving skills, and passion can support ${companyName}'s growth goals. Thank you for your time and consideration.
-
-Sincerely,
-
-${candidateName}
-${email}`
-  }, [candidateName, email, phone, location, hiringManager, companyName, targetRole, skills, topExperience])
+    return generateCoverLetter(resumeData, {
+      targetRole,
+      companyName,
+      hiringManager,
+      tone,
+    })
+  }, [resumeData, targetRole, companyName, hiringManager, tone])
 
   if (!isOpen) return null
 
@@ -76,13 +50,13 @@ ${email}`
   return (
     <div style={{
       position: 'fixed', inset: 0, zIndex: 1100,
-      background: 'rgba(0, 0, 0, 0.82)', backdropFilter: 'blur(8px)',
+      background: 'rgba(0, 0, 0, 0.82)', backdropFilter: 'blur(10px)',
       display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20,
       animation: 'fadeIn 0.2s ease'
     }}>
       <div style={{
         background: 'var(--bg-elevated)', border: '1px solid var(--border)',
-        borderRadius: 'var(--radius-xl)', width: '100%', maxWidth: 740,
+        borderRadius: 'var(--radius-xl)', width: '100%', maxWidth: 760,
         maxHeight: '90vh', display: 'flex', flexDirection: 'column',
         boxShadow: '0 25px 80px rgba(0,0,0,0.85)', overflow: 'hidden'
       }}>
@@ -90,7 +64,7 @@ ${email}`
         <div style={{
           padding: '18px 24px', borderBottom: '1px solid var(--border)',
           display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-          background: 'rgba(124,111,255,0.08)'
+          background: 'rgba(41,151,255,0.06)'
         }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
             <div style={{
@@ -104,8 +78,8 @@ ${email}`
               <h3 style={{ fontFamily: 'var(--font-display)', fontSize: 17, fontWeight: 700, margin: 0 }}>
                 IRUS AI Cover Letter Writer
               </h3>
-              <div style={{ fontSize: 11.5, color: 'var(--text-muted)' }}>
-                Powered by irus-ai.onrender.com
+              <div style={{ fontSize: 11.5, color: 'var(--text-secondary)' }}>
+                Synthesized directly from your live resume profile
               </div>
             </div>
           </div>
@@ -113,34 +87,43 @@ ${email}`
           <button
             onClick={onClose}
             className="btn btn-ghost btn-xs"
-            style={{ fontSize: 18, color: 'var(--text-muted)' }}
+            style={{ fontSize: 18, color: 'var(--text-secondary)' }}
+            aria-label="Close Cover Letter Writer"
           >
-            ×
+            ✕
           </button>
         </div>
 
-        {/* Form Inputs & Customization */}
-        <div style={{ padding: '16px 24px', borderBottom: '1px solid var(--border)', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 12 }}>
+        {/* Form Inputs & Tone Selector */}
+        <div style={{ padding: '16px 24px', borderBottom: '1px solid var(--border)', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 12 }}>
           <div className="form-group" style={{ margin: 0 }}>
-            <label className="form-label" style={{ fontSize: 11.5 }}>Target Job Title</label>
-            <input className="input" value={targetRole} onChange={e => setTargetRole(e.target.value)} placeholder="e.g. Lead Engineer" />
+            <label htmlFor="cl-role" className="form-label" style={{ fontSize: 11.5 }}>Target Job Title</label>
+            <input id="cl-role" className="input" value={targetRole} onChange={e => setTargetRole(e.target.value)} placeholder="e.g. Lead Engineer" />
           </div>
           <div className="form-group" style={{ margin: 0 }}>
-            <label className="form-label" style={{ fontSize: 11.5 }}>Target Company</label>
-            <input className="input" value={companyName} onChange={e => setCompanyName(e.target.value)} placeholder="e.g. Google" />
+            <label htmlFor="cl-company" className="form-label" style={{ fontSize: 11.5 }}>Target Company</label>
+            <input id="cl-company" className="input" value={companyName} onChange={e => setCompanyName(e.target.value)} placeholder="e.g. Google" />
           </div>
           <div className="form-group" style={{ margin: 0 }}>
-            <label className="form-label" style={{ fontSize: 11.5 }}>Hiring Manager / Team</label>
-            <input className="input" value={hiringManager} onChange={e => setHiringManager(e.target.value)} placeholder="e.g. Engineering Lead" />
+            <label htmlFor="cl-manager" className="form-label" style={{ fontSize: 11.5 }}>Hiring Manager / Team</label>
+            <input id="cl-manager" className="input" value={hiringManager} onChange={e => setHiringManager(e.target.value)} placeholder="e.g. Engineering Lead" />
+          </div>
+          <div className="form-group" style={{ margin: 0 }}>
+            <label htmlFor="cl-tone" className="form-label" style={{ fontSize: 11.5 }}>Writing Tone</label>
+            <select id="cl-tone" className="input" value={tone} onChange={e => setTone(e.target.value)}>
+              <option value="confident">Confident &amp; Direct</option>
+              <option value="technical">Technical &amp; Systems</option>
+              <option value="enthusiastic">Startup / Enthusiastic</option>
+            </select>
           </div>
         </div>
 
         {/* Live Letter View */}
-        <div style={{ flex: 1, padding: 20, overflowY: 'auto', background: '#0d0d14' }}>
+        <div style={{ flex: 1, padding: 20, overflowY: 'auto', background: '#070709' }}>
           <pre style={{
-            fontFamily: 'var(--font-body)', fontSize: 12.5, lineHeight: 1.7,
-            color: 'var(--text-secondary)', whiteSpace: 'pre-wrap', margin: 0,
-            background: 'var(--bg-card)', padding: '20px 24px', borderRadius: 8,
+            fontFamily: 'var(--font-body)', fontSize: 13, lineHeight: 1.7,
+            color: 'var(--text-primary)', whiteSpace: 'pre-wrap', margin: 0,
+            background: 'var(--bg-card)', padding: '22px 26px', borderRadius: 12,
             border: '1px solid var(--border)'
           }}>
             {letterBody}

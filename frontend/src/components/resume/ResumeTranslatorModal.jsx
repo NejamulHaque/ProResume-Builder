@@ -1,33 +1,30 @@
 import { useState } from 'react'
 import { toast } from 'react-hot-toast'
+import { localizeSummaryText } from '../../lib/aiEngine.js'
 
 const LOCALES = [
   {
     code: 'de',
     name: 'German (Lebenslauf)',
     flag: '🇩🇪',
-    summaryPrefix: 'Engagierter Informatik-Student mit Schwerpunkt auf Backend-Architektur, Linux-Systemadministration und Infrastruktur-Automatisierung.',
     sectionTitles: { exp: 'Berufserfahrung', edu: 'Ausbildung', skills: 'Kenntnisse & Fähigkeiten', proj: 'Projekte & Labs', cert: 'Zertifikate' }
   },
   {
     code: 'fr',
     name: 'French (CV Professionnel)',
     flag: '🇫🇷',
-    summaryPrefix: 'Étudiant motivé en informatique spécialisé dans l\'architecture backend, l\'administration des systèmes Linux et l\'automatisation des infrastructures.',
     sectionTitles: { exp: 'Expérience Professionnelle', edu: 'Formation & Diplômes', skills: 'Compétences Techniques', proj: 'Projets & Réalisations', cert: 'Certifications' }
   },
   {
     code: 'es',
     name: 'Spanish (Curriculum Vitae)',
     flag: '🇪🇸',
-    summaryPrefix: 'Estudiante motivado de Ciencias de la Computación especializado en arquitectura backend, administración de sistemas Linux y automatización de infraestructura.',
     sectionTitles: { exp: 'Experiencia Laboral', edu: 'Educación & Formación', skills: 'Habilidades Técnicas', proj: 'Proyectos & Labs', cert: 'Certificaciones' }
   },
   {
     code: 'en',
     name: 'English (FAANG Standard)',
     flag: '🇺🇸',
-    summaryPrefix: 'Motivated Computer Science undergraduate specializing in backend architecture, system administration, and infrastructure automation.',
     sectionTitles: { exp: 'Professional Experience', edu: 'Education', skills: 'Technical Skills', proj: 'Projects & Technical Labs', cert: 'Certifications' }
   }
 ]
@@ -41,15 +38,21 @@ export default function ResumeTranslatorModal({ isOpen, onClose, resumeData, onA
     const loc = LOCALES.find(l => l.code === selectedLocale)
     if (!loc) return
 
+    const adaptedSummary = localizeSummaryText(
+      resumeData?.personal?.summary,
+      loc.code,
+      resumeData?.personal?.title || 'Candidate'
+    )
+
     const updated = {
       ...resumeData,
       personal: {
         ...resumeData.personal,
-        summary: loc.summaryPrefix
+        summary: adaptedSummary
       }
     }
     onApplyLocale(updated)
-    toast.success(`Applied ${loc.name} formatting! 🌍`)
+    toast.success(`Applied ${loc.name} localization! 🌍`)
     onClose()
   }
 
@@ -72,13 +75,13 @@ export default function ResumeTranslatorModal({ isOpen, onClose, resumeData, onA
               Multi-Language Resume Localizer
             </h3>
           </div>
-          <button onClick={onClose} className="btn btn-ghost btn-xs" style={{ fontSize: 18, color: 'var(--text-muted)' }}>
-            ×
+          <button onClick={onClose} className="btn btn-ghost btn-xs" style={{ fontSize: 18, color: 'var(--text-secondary)' }}>
+            ✕
           </button>
         </div>
 
         <p style={{ fontSize: 13, color: 'var(--text-secondary)', lineHeight: 1.5, marginBottom: 20 }}>
-          Targeting international roles in Germany, France, or Latin America? Adapt summary headers and regional conventions with 1 click.
+          Targeting international roles in Germany, France, or Latin America? Adapt your current summary and regional conventions with 1 click.
         </p>
 
         {/* Locale options */}
@@ -88,7 +91,7 @@ export default function ResumeTranslatorModal({ isOpen, onClose, resumeData, onA
               key={loc.code}
               onClick={() => setSelectedLocale(loc.code)}
               style={{
-                background: selectedLocale === loc.code ? 'rgba(124,111,255,0.12)' : 'var(--bg-card)',
+                background: selectedLocale === loc.code ? 'rgba(41,151,255,0.12)' : 'var(--bg-card)',
                 border: `1px solid ${selectedLocale === loc.code ? 'var(--accent)' : 'var(--border)'}`,
                 borderRadius: 10, padding: '12px 16px', cursor: 'pointer',
                 display: 'flex', alignItems: 'center', justifyContent: 'space-between',
@@ -101,7 +104,7 @@ export default function ResumeTranslatorModal({ isOpen, onClose, resumeData, onA
                   <div style={{ fontWeight: 700, fontSize: 13.5, color: 'var(--text-primary)' }}>
                     {loc.name}
                   </div>
-                  <div style={{ fontSize: 11.5, color: 'var(--text-muted)' }}>
+                  <div style={{ fontSize: 11.5, color: 'var(--text-secondary)' }}>
                     {loc.sectionTitles.exp} • {loc.sectionTitles.skills}
                   </div>
                 </div>
@@ -119,7 +122,7 @@ export default function ResumeTranslatorModal({ isOpen, onClose, resumeData, onA
           <button onClick={onClose} className="btn btn-ghost btn-sm">
             Cancel
           </button>
-          <button onClick={handleApply} className="btn btn-primary btn-sm" style={{ fontWeight: 700 }}>
+          <button onClick={handleApply} className="btn btn-primary btn-sm" style={{ fontWeight: 600 }}>
             Apply Localization 🌍
           </button>
         </div>

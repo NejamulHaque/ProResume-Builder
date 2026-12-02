@@ -266,7 +266,7 @@ export default function AdminDashboardPage() {
                 </div>
 
                 {/* ── CHARTS ROW 1 ── */}
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(420px, 1fr))', gap: 24 }}>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 340px), 1fr))', gap: 24 }}>
                   
                   {/* Chart 1: Daily Creations & Views Trend */}
                   <div style={{
@@ -371,7 +371,7 @@ export default function AdminDashboardPage() {
                 </div>
 
                 {/* ── CHARTS ROW 2 ── */}
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(420px, 1fr))', gap: 24 }}>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 340px), 1fr))', gap: 24 }}>
                   
                   {/* Chart 3: ATS Score Distribution */}
                   <div style={{
@@ -490,7 +490,7 @@ export default function AdminDashboardPage() {
                 {/* Resumes Table */}
                 <div style={{
                   background: 'var(--bg-card)', border: '1px solid var(--border)',
-                  borderRadius: 'var(--radius-xl)', overflow: 'hidden'
+                  borderRadius: 'var(--radius-xl)', overflowX: 'auto'
                 }}>
                   <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: 13 }}>
                     <thead>
@@ -558,7 +558,7 @@ export default function AdminDashboardPage() {
               <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
                 <div style={{
                   background: 'var(--bg-card)', border: '1px solid var(--border)',
-                  borderRadius: 'var(--radius-xl)', overflow: 'hidden'
+                  borderRadius: 'var(--radius-xl)', overflowX: 'auto'
                 }}>
                   <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: 13 }}>
                     <thead>

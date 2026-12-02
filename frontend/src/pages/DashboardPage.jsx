@@ -172,9 +172,7 @@ export default function DashboardPage() {
               </div>
 
               {/* Stats */}
-              <div className="stats-grid-wrap" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 16, marginBottom: 32 }}>
-                {loading ? <StatsGridSkeleton /> : <StatsGrid resumes={resumes} />}
-              </div>
+              {loading ? <StatsGridSkeleton /> : <StatsGrid resumes={resumes} />}
 
               {/* Resume grid */}
               {loading ? (

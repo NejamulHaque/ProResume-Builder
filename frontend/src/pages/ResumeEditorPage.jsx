@@ -4,7 +4,7 @@ import { toast } from 'react-hot-toast'
 import { useAuth }       from '../hooks/useAuth.jsx'
 import { useAutoSave }   from '../hooks/useAutoSave.js'
 import { getResume, createResume, updateResume, signOut } from '../lib/supabase.js'
-import { DEFAULT_RESUME_DATA, SAMPLE_RESUME_DATA } from '../lib/resumeDefaults.js'
+import { DEFAULT_RESUME_DATA, genId } from '../lib/resumeDefaults.js'
 import { resumeToLatex, latexToResume, downloadTexFile, generateJakesLatex } from '../lib/latexConverter.js'
 import ResumeForm        from '../components/resume/ResumeForm.jsx'
 import ResumePreview, { ResumePrintTarget } from '../components/resume/ResumePreview.jsx'
@@ -72,11 +72,11 @@ function EditorMobileTabs({ activeTab, onChange }) {
 function EditorBar({
   title, template, onTitleChange, onTemplateChange, onSave, saving,
   onTogglePreview, previewVisible, resumeId, isPublic, onVisibilityToggle,
-  isMobile, onLogout, onSelectPreset, onShowNotice, resumeData, onApplySummary,
+  isMobile, onLogout, onSelectPreset, onShowNotice, resumeData, onApplySummary, onApplyBullet,
   onExportJSON, onImportJSON, zoom, setZoom, onOpenCoverLetter,
   editorMode, onToggleEditorMode, onExportTex, onToggleAts, atsScore,
   onOpenSecurityScanner, onOpenTranslator, showQrCode, onToggleQrCode,
-  onOpenExportSuite, onOpenVersionHistory
+  onOpenExportSuite, onOpenVersionHistory, onBackDashboard
 }) {
   const [toolsOpen, setToolsOpen] = useState(false)
   const toolsRef = useRef(null)
@@ -101,7 +101,7 @@ function EditorBar({
       {/* ── ZONE 1: Context & Title ────────────────── */}
       <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexShrink: 0, minWidth: 0 }}>
         <button
-          onClick={() => window.history.back()}
+          onClick={onBackDashboard}
           className="btn btn-ghost btn-xs"
           style={{ padding: '6px 8px', color: 'var(--text-secondary)' }}
           title="Back to Dashboard"
@@ -177,7 +177,7 @@ function EditorBar({
           </div>
 
           {/* IRUS AI Assistant Trigger */}
-          <IRUSAssistant resumeData={resumeData} onApplySummary={onApplySummary} />
+          <IRUSAssistant resumeData={resumeData} onApplySummary={onApplySummary} onApplyBullet={onApplyBullet} />
 
           {/* DevSecOps Security Audit */}
           <button
@@ -340,15 +340,15 @@ export default function ResumeEditorPage() {
   const location   = useLocation()
   const { user, logout }   = useAuth()
 
-  const [title,          setTitle]          = useState('NEJAMUL HAQUE - Resume')
+  const [title,          setTitle]          = useState('Untitled Resume')
   const [template,       setTemplate]       = useState(location.state?.template || 'modern')
-  const [accentColor,    setAccentColor]    = useState('#7c6fff')
+  const [accentColor,    setAccentColor]    = useState('#2997ff')
   const [customFont,     setCustomFont]     = useState('"Segoe UI",system-ui,sans-serif')
   const [editorMode,     setEditorMode]     = useState('form') // 'form' | 'latex'
   
-  // Default to official resume (Nejamul Haque)
-  const [data,           setData]           = useState(SAMPLE_RESUME_DATA)
-  const [latexCode,      setLatexCode]      = useState(() => resumeToLatex(SAMPLE_RESUME_DATA))
+  // Start completely blank for new resumes; users can load optional Presets from Tools
+  const [data,           setData]           = useState(() => JSON.parse(JSON.stringify(DEFAULT_RESUME_DATA)))
+  const [latexCode,      setLatexCode]      = useState(() => resumeToLatex(DEFAULT_RESUME_DATA))
   
   const [isPublic,       setIsPublic]       = useState(false)
   const [createdAt,      setCreatedAt]      = useState(new Date().toISOString())
@@ -416,10 +416,21 @@ export default function ResumeEditorPage() {
     }
   }, [])
 
-  // Load existing resume if editing an ID
+  // Load existing resume if editing an ID, or reset to blank for /resume/new
   useEffect(() => {
-    if (!id) return
+    if (!id) {
+      const blank = JSON.parse(JSON.stringify(DEFAULT_RESUME_DATA))
+      setTitle('Untitled Resume')
+      setTemplate(location.state?.template || 'modern')
+      setData(blank)
+      setLatexCode(resumeToLatex(blank))
+      setIsPublic(false)
+      setCreatedAt(new Date().toISOString())
+      setLoading(false)
+      return
+    }
     let active = true
+    setLoading(true)
     getResume(id).then(({ data: row, error }) => {
       if (!active) return
       if (error || !row) {
@@ -429,7 +440,7 @@ export default function ResumeEditorPage() {
       }
       setTitle(row.title)
       setTemplate(row.template)
-      const resData = row.data && Object.keys(row.data).length ? row.data : SAMPLE_RESUME_DATA
+      const resData = row.data && Object.keys(row.data).length ? row.data : JSON.parse(JSON.stringify(DEFAULT_RESUME_DATA))
       setData(resData)
       setLatexCode(resumeToLatex(resData))
       setIsPublic(row.is_public)
@@ -437,7 +448,7 @@ export default function ResumeEditorPage() {
       setLoading(false)
     })
     return () => { active = false }
-  }, [id, navigate])
+  }, [id, navigate, location.state?.template])
 
   // Save callback for auto-save hook
   const saveToDb = useCallback(async (currentData, currentTitle, currentTpl) => {
@@ -501,6 +512,28 @@ export default function ResumeEditorPage() {
       }
     }
     handleDataChange(updated)
+  }
+
+  const handleApplyBullet = (bulletText) => {
+    const currentExp = Array.isArray(data.experience) ? [...data.experience] : []
+    if (currentExp.length === 0) {
+      currentExp.push({
+        id: genId(),
+        company: '',
+        role: data.personal?.title || '',
+        location: '',
+        startDate: '',
+        endDate: '',
+        current: false,
+        bullets: [bulletText],
+      })
+    } else {
+      const first = { ...currentExp[0] }
+      const existingBullets = (first.bullets || []).filter(Boolean)
+      first.bullets = [...existingBullets, bulletText]
+      currentExp[0] = first
+    }
+    handleDataChange({ ...data, experience: currentExp })
   }
 
   const handleAddMissingSkill = (skill) => {
@@ -687,6 +720,7 @@ export default function ResumeEditorPage() {
         onShowNotice={() => setShow10DayNotice(true)}
         resumeData={data}
         onApplySummary={handleApplySummary}
+        onApplyBullet={handleApplyBullet}
         onExportJSON={handleExportJSON}
         zoom={zoom}
         setZoom={setZoom}
@@ -702,7 +736,31 @@ export default function ResumeEditorPage() {
         onToggleQrCode={() => setShowQrCode(!showQrCode)}
         onOpenExportSuite={() => setShowExportSuite(true)}
         onOpenVersionHistory={() => setShowVersionHistory(true)}
+        onBackDashboard={() => navigate('/dashboard')}
       />
+
+      {/* Desktop ATS Breakdown Drawer */}
+      {!isMobile && showAtsDrawer && (
+        <div style={{
+          position: 'fixed', inset: 0, zIndex: 950,
+          background: 'rgba(0, 0, 0, 0.72)', backdropFilter: 'blur(8px)',
+          display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20
+        }} onClick={() => setShowAtsDrawer(false)}>
+          <div style={{
+            background: 'var(--bg-elevated)', border: '1px solid var(--border)',
+            borderRadius: 'var(--radius-xl)', width: '100%', maxWidth: 480,
+            padding: 24, boxShadow: 'var(--shadow-lg)'
+          }} onClick={e => e.stopPropagation()}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
+              <h3 style={{ fontFamily: 'var(--font-display)', fontSize: 17, fontWeight: 700, margin: 0 }}>
+                ATS Readiness Breakdown
+              </h3>
+              <button onClick={() => setShowAtsDrawer(false)} className="btn btn-ghost btn-xs" style={{ fontSize: 16 }}>✕</button>
+            </div>
+            <ATSScore data={data} />
+          </div>
+        </div>
+      )}
 
       {/* Mobile tabs */}
       {isMobile && <EditorMobileTabs activeTab={mobileTab} onChange={setMobileTab} />}

@@ -1,8 +1,10 @@
 import { Link } from 'react-router-dom'
 import { useSeo } from '../lib/seo.js'
+import { useAuth } from '../hooks/useAuth.jsx'
 import { PORTFOLIO_URL, CONTACT_EMAIL, GITHUB_REPO_URL } from '../lib/constants.js'
 
 export default function PrivacyPolicyPage() {
+  const { user } = useAuth()
   useSeo({
     title: 'Privacy Policy',
     description: 'Smart ATS Resume Architect Privacy Policy: Learn how our 10-day ephemeral retention, zero tracking, and open-source architecture protect your career data.',
@@ -43,8 +45,8 @@ export default function PrivacyPolicyPage() {
           <Link to="/" className="btn btn-ghost btn-sm">
             Overview
           </Link>
-          <Link to="/auth" className="btn btn-primary btn-sm">
-            Start Free
+          <Link to={user ? '/resume/new' : '/auth'} state={user ? undefined : { redirectTo: '/resume/new' }} className="btn btn-primary btn-sm">
+            {user ? 'Create Resume' : 'Start Free'}
           </Link>
         </div>
       </header>
