@@ -1,9 +1,13 @@
-const CACHE_NAME = 'proresume-pwa-v1'
+const CACHE_NAME = 'smart-ats-resume-architect-pwa-v1'
 const STATIC_ASSETS = [
   '/',
   '/index.html',
   '/manifest.json',
+  '/favicon.ico',
   '/favicon.svg',
+  '/favicon-32x32.png',
+  '/apple-touch-icon.png',
+  '/android-chrome-192x192.png',
   '/app-icon-512.svg'
 ]
 

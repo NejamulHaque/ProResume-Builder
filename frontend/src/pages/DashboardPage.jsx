@@ -215,7 +215,7 @@ export default function DashboardPage() {
                   About the Developer
                 </h1>
                 <p style={{ color: 'var(--text-secondary)', fontSize: 14, marginTop: 4, letterSpacing: '-0.01em' }}>
-                  ProResume — built with precision as a free, open-source tool by{' '}
+                  Smart ATS Resume Architect — built with precision as a free, open-source tool by{' '}
                   <a href={PORTFOLIO_URL} target="_blank" rel="noreferrer" style={{ color: 'var(--accent)', textDecoration: 'none', fontWeight: 600 }}>
                     Nejamul Haque
                   </a>

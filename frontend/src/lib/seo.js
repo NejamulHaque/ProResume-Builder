@@ -1,14 +1,15 @@
 import { useEffect } from 'react'
+import { APP_NAME } from './constants.js'
 
 /**
  * useSeo — Dynamically updates page title, description, and canonical URL
  */
 export function useSeo({ title, description, canonical }) {
   useEffect(() => {
-    const fullTitle = !title || title === 'ProResume Builder' 
-      ? 'ProResume Builder' 
-      : `${title} - ProResume Builder`
-    
+    const fullTitle = !title || title === APP_NAME
+      ? APP_NAME
+      : `${title} — ${APP_NAME}`
+
     document.title = fullTitle
 
     let metaTitle = document.querySelector('meta[name="title"]')

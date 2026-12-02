@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { toast } from 'react-hot-toast'
 
-export default function SocialShareModal({ isOpen, onClose, shareUrl = window.location.href, title = 'Build ATS-Friendly Resumes with Overleaf LaTeX & IRUS AI on ProResume Builder!' }) {
+export default function SocialShareModal({ isOpen, onClose, shareUrl = window.location.href, title = 'Build ATS-Friendly Resumes with Overleaf LaTeX & IRUS AI on Smart ATS Resume Architect!' }) {
   const [copied, setCopied] = useState(false)
 
   if (!isOpen) return null
@@ -63,7 +63,7 @@ export default function SocialShareModal({ isOpen, onClose, shareUrl = window.lo
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <span style={{ fontSize: 22 }}>🚀</span>
             <h3 style={{ fontFamily: 'var(--font-display)', fontSize: 18, fontWeight: 700, margin: 0 }}>
-              Share ProResume Builder
+              Share Smart ATS Resume Architect
             </h3>
           </div>
           <button onClick={onClose} className="btn btn-ghost btn-xs" style={{ fontSize: 18, color: 'var(--text-muted)' }}>

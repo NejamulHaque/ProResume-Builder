@@ -5,7 +5,7 @@ import { PORTFOLIO_URL } from '../lib/constants.js'
 export default function NotFoundPage() {
   useSeo({
     title: '404 — Page Not Found',
-    description: 'The requested page does not exist on ProResume Builder.'
+    description: 'The requested page does not exist on Smart ATS Resume Architect.'
   })
 
   return (
@@ -68,7 +68,7 @@ export default function NotFoundPage() {
       </div>
 
       <div style={{ marginTop: 60, fontSize: 13, color: 'var(--text-muted)' }}>
-        ProResume Builder — Created with care by{' '}
+        Smart ATS Resume Architect — Created with care by{' '}
         <a
           href={PORTFOLIO_URL}
           target="_blank"

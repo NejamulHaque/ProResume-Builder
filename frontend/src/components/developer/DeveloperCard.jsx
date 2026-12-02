@@ -6,7 +6,7 @@ const DEV = {
   name:      'Nejamul Haque',
   role:      'Computer Science Undergraduate | DevSecOps Aspirant',
   avatar:    'NH',
-  bio:       'Computer Science undergraduate specializing in backend architecture, Linux system administration, network security, and infrastructure automation. Creator of ProResume Builder & IRUS AI, passionate about open-source tooling, cloud scalability, and DevSecOps engineering.',
+  bio:       'Computer Science undergraduate specializing in backend architecture, Linux system administration, network security, and infrastructure automation. Creator of Smart ATS Resume Architect & IRUS AI, passionate about open-source tooling, cloud scalability, and DevSecOps engineering.',
   education: 'B.Tech in Computer Science (Honors) — Teerthanker Mahaveer University (2023 – 2027)',
   location:  'Bettiah, Bihar, India',
   upiId:     'nejamulhaque@freecharge',
@@ -180,7 +180,7 @@ export default function DeveloperCard() {
 
       {/* ── Footer note ─────────────────────────────── */}
       <p style={{ marginTop: 16, fontSize: 12, color: 'var(--text-muted)', textAlign: 'center', lineHeight: 1.55 }}>
-        💜 ProResume is and always will be <strong style={{ color: 'var(--text-secondary)' }}>free & open-source</strong>.
+        💜 Smart ATS Resume Architect is and always will be <strong style={{ color: 'var(--text-secondary)' }}>free & open-source</strong>.
         Your support keeps it maintained and ad-free.
       </p>
     </div>

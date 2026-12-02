@@ -41,7 +41,7 @@ export function generateJakesLatex(data) {
 
   let code = `%-------------------------
 % Overleaf Resume in LaTeX (FAANG / Jake's Resume Standard)
-% Author : Nejamul Haque (ProResume Builder)
+% Author : Nejamul Haque (Smart ATS Resume Architect)
 % License : MIT
 %------------------------
 

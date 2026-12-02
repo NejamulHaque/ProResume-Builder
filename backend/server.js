@@ -81,12 +81,12 @@ app.use((_req, res) => {
 app.use(errorHandler)
 
 const server = app.listen(PORT, '0.0.0.0', async () => {
-  console.log('\n  ╔════════════════════════════════════════════════════╗')
-  console.log(`  ║   ProResume API    →  http://localhost:${PORT}        ║`)
-  console.log(`  ║   Environment     →  ${(process.env.NODE_ENV ?? 'development').padEnd(14)}        ║`)
-  console.log(`  ║   Admin Access    →  nejamulhaque.works@gmail.com  ║`)
-  console.log(`  ║   10-Day Retention →  Active (Auto-Purge Enabled)  ║`)
-  console.log('  ╚════════════════════════════════════════════════════╝\n')
+  console.log('\n  ╔══════════════════════════════════════════════════════════════╗')
+  console.log(`  ║   Smart ATS Resume Architect API → http://localhost:${PORT}     ║`)
+  console.log(`  ║   Environment      →  ${(process.env.NODE_ENV ?? 'development').padEnd(14)}                        ║`)
+  console.log(`  ║   Admin Access     →  nejamulhaque.works@gmail.com           ║`)
+  console.log(`  ║   10-Day Retention →  Active (Auto-Purge Enabled)            ║`)
+  console.log('  ╚══════════════════════════════════════════════════════════════╝\n')
 
   await initDatabaseSchema().catch(console.error)
   startAutoDeleteWorker(30)

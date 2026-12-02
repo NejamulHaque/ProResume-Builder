@@ -1,7 +1,7 @@
 {
-  "name": "proresume-builder",
+  "name": "smart-ats-resume-architect",
   "version": "1.0.0",
-  "description": "ProResume Builder — Full-stack resume builder with Supabase auth",
+  "description": "Smart ATS Resume Architect — Full-stack resume builder with Overleaf LaTeX, IRUS AI & Supabase auth",
   "private": true,
   "type": "module",
   "scripts": {

@@ -1,3 +1,5 @@
+export const APP_NAME = 'Smart ATS Resume Architect'
+export const APP_SHORT_NAME = 'Smart ATS'
 export const PORTFOLIO_URL = 'https://nejamulhaque.vercel.app/'
 export const GITHUB_REPO_URL = 'https://github.com/NejamulHaque/ProResume-Builder'
 export const IRUS_AI_URL = 'https://irus-ai.onrender.com'

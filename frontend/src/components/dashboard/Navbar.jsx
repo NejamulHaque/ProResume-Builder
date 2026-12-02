@@ -38,20 +38,9 @@ export default function Navbar() {
     }}>
       {/* Brand */}
       <Link to="/" style={{ display: 'flex', alignItems: 'center', gap: 10, textDecoration: 'none', color: 'inherit' }}>
-        <div style={{
-          width: 32, height: 32, borderRadius: 9, flexShrink: 0,
-          background: 'linear-gradient(135deg, var(--accent), var(--accent-2))',
-          display: 'flex', alignItems: 'center', justifyContent: 'center',
-        }}>
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2.5" strokeLinecap="round">
-            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
-            <polyline points="14,2 14,8 20,8"/>
-            <line x1="16" y1="13" x2="8" y2="13"/>
-            <line x1="16" y1="17" x2="8" y2="17"/>
-          </svg>
-        </div>
-        <span className="navbar-title-text" style={{ fontFamily: 'var(--font-display)', fontWeight: 800, fontSize: 18, letterSpacing: -0.5 }}>
-          Pro<span className="gradient-text">Resume</span>
+        <img src="/favicon.svg" alt="" width="28" height="28" style={{ borderRadius: 7, display: 'block', flexShrink: 0 }} />
+        <span className="navbar-title-text" style={{ fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: 15.5, letterSpacing: -0.35 }}>
+          Smart ATS <span style={{ color: 'var(--accent)' }}>Resume Architect</span>
         </span>
       </Link>
 

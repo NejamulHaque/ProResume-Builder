@@ -15,7 +15,7 @@ export default function UPIQRCode({ upiId = 'developer@upi', name = 'Developer',
       `&pn=${encodeURIComponent(name)}`,
       amount ? `&am=${amount}` : '',
       `&cu=INR`,
-      `&tn=${encodeURIComponent('Support ProResume Developer')}`,
+      `&tn=${encodeURIComponent('Support Smart ATS Resume Architect Developer')}`,
     ].join('')
 
     const generate = () => {

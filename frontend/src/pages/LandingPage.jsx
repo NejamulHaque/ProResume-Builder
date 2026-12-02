@@ -6,7 +6,7 @@ import ResumePreview from '../components/resume/ResumePreview.jsx'
 import { SAMPLE_RESUME_DATA } from '../lib/resumeDefaults.js'
 import { useSeo } from '../lib/seo.js'
 import SocialShareModal from '../components/ui/SocialShareModal.jsx'
-import { PORTFOLIO_URL, GITHUB_REPO_URL, IRUS_AI_URL, CONTACT_EMAIL, ADMIN_EMAIL } from '../lib/constants.js'
+import { APP_NAME, PORTFOLIO_URL, GITHUB_REPO_URL, IRUS_AI_URL, CONTACT_EMAIL, ADMIN_EMAIL } from '../lib/constants.js'
 
 const TEMPLATE_PREVIEWS = [
   { id: 'modern',    name: 'Modern Indigo', color: '#2997ff', badge: 'Popular', desc: 'Sleek two-column header with dynamic accent badge for software engineers.' },
@@ -94,19 +94,19 @@ const FEATURES = [
 const FAQS = [
   {
     q: 'How does the Overleaf LaTeX Studio work?',
-    a: 'ProResume features a bi-directional Overleaf LaTeX compiler. You can edit via visual form inputs or write standard LaTeX code with FAANG / Jake\'s resume macros (\\resumeSubheading, \\resumeItem). Changes compile live, and you can export the raw .tex source code anytime.'
+    a: 'Smart ATS Resume Architect features a bi-directional Overleaf LaTeX compiler. You can edit via visual form inputs or write standard LaTeX code with FAANG / Jake\'s resume macros (\\resumeSubheading, \\resumeItem). Changes compile live, and you can export the raw .tex source code anytime.'
   },
   {
     q: 'How does the 10-day auto-delete policy protect my privacy?',
     a: 'For absolute candidate data privacy, all resumes stored in cloud databases expire 10 days after creation. Our backend automated worker purges expired records every 30 minutes. You can download your vector PDF or .tex file for permanent personal backup.'
   },
   {
-    q: 'What is IRUS AI and how does it integrate with ProResume?',
-    a: 'IRUS AI (irus-ai.onrender.com) is an advanced career intelligence platform created by Nejamul Haque. ProResume integrates IRUS AI to automatically polish bullet points with high-impact action verbs, optimize ATS keyword density, and generate tailored cover letters.'
+    q: 'What is IRUS AI and how does it integrate with Smart ATS Resume Architect?',
+    a: 'IRUS AI (irus-ai.onrender.com) is an advanced career intelligence platform created by Nejamul Haque. Smart ATS Resume Architect integrates IRUS AI to automatically polish bullet points with high-impact action verbs, optimize ATS keyword density, and generate tailored cover letters.'
   },
   {
     q: 'How does the 1-Click GitHub Importer work?',
-    a: 'Simply enter your GitHub username (e.g. NejamulHaque) in the Projects section. ProResume queries the GitHub REST API to fetch your top starred repos, language stacks, and descriptions, converting them into formatted resume entries with one click.'
+    a: 'Simply enter your GitHub username (e.g. NejamulHaque) in the Projects section. Smart ATS Resume Architect queries the GitHub REST API to fetch your top starred repos, language stacks, and descriptions, converting them into formatted resume entries with one click.'
   },
   {
     q: 'What is the DevSecOps Security & Secret Leak Scanner?',
@@ -121,8 +121,8 @@ const FAQS = [
     a: 'Yes! You can switch between Modern, Minimal, Executive, Technical, and Creative templates at any time with 1 click without losing any data.'
   },
   {
-    q: 'Is ProResume Builder completely free to use?',
-    a: 'Yes! ProResume Builder is 100% free and open-source under the MIT license, created by Nejamul Haque to make career tooling accessible to everyone.'
+    q: 'Is Smart ATS Resume Architect completely free to use?',
+    a: 'Yes! Smart ATS Resume Architect is 100% free and open-source under the MIT license, created by Nejamul Haque to make career tooling accessible to everyone.'
   }
 ]
 
@@ -146,7 +146,7 @@ export default function LandingPage() {
   const isAdmin = user?.email === ADMIN_EMAIL || user?.email === 'nejamulhaqueruhaan86@gmail.com'
 
   useSeo({
-    title: 'ATS Resume Architect & Overleaf LaTeX Studio',
+    title: APP_NAME,
     description: 'Build FAANG-grade ATS resumes with Overleaf LaTeX compilation, IRUS AI bullet enhancements, modern templates, and 10-day ephemeral cloud privacy. 100% Free.',
     canonical: 'https://proresume-six.vercel.app/'
   })
@@ -215,29 +215,15 @@ export default function LandingPage() {
         padding: '0 28px'
       }}>
         {/* Logo */}
-        <Link to="/" style={{ display: 'flex', alignItems: 'center', gap: 10, textDecoration: 'none', color: 'inherit' }}>
-          <div style={{
-            width: 30,
-            height: 30,
-            borderRadius: 8,
-            background: '#ffffff',
-            color: '#000000',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            fontSize: 15,
-            fontWeight: 800,
-            letterSpacing: -0.5
-          }}>
-            P
-          </div>
-          <span style={{ fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: 17, letterSpacing: -0.4 }}>
-            Pro<span style={{ color: 'var(--accent)' }}>Resume</span>
+        <Link to="/" style={{ display: 'flex', alignItems: 'center', gap: 10, textDecoration: 'none', color: 'inherit', flexShrink: 0 }}>
+          <img src="/favicon.svg" alt="" width="28" height="28" style={{ borderRadius: 7, display: 'block', flexShrink: 0 }} />
+          <span style={{ fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: 'clamp(13.5px, 1.25vw, 15.5px)', letterSpacing: -0.35, whiteSpace: 'nowrap' }}>
+            Smart ATS <span style={{ color: 'var(--accent)' }}>Resume Architect</span>
           </span>
         </Link>
 
         {/* Center Navigation Links (Desktop) */}
-        <nav className="desktop-only" aria-label="Main Navigation" style={{ display: 'flex', alignItems: 'center', gap: 26 }}>
+        <nav className="desktop-only" aria-label="Main Navigation" style={{ display: 'flex', alignItems: 'center', gap: 20 }}>
           <a href="#templates" style={{ color: 'var(--text-secondary)', textDecoration: 'none', fontSize: 13, fontWeight: 500, transition: 'color 0.15s' }}>
             Templates
           </a>
@@ -267,7 +253,7 @@ export default function LandingPage() {
             onClick={() => setShowShareModal(true)}
             className="btn btn-ghost btn-sm desktop-only"
             style={{ color: 'var(--text-secondary)', fontSize: 12.5 }}
-            title="Share ProResume"
+            title="Share Smart ATS Resume Architect"
           >
             Share
           </button>
@@ -1113,7 +1099,7 @@ export default function LandingPage() {
                   </div>
 
                   <p style={{ fontSize: 13.5, color: 'var(--text-secondary)', lineHeight: 1.6, marginBottom: 20 }}>
-                    Specializing in backend architecture, Linux system administration, network security, and infrastructure automation. Creator of ProResume Builder &amp; IRUS AI.
+                    Specializing in backend architecture, Linux system administration, network security, and infrastructure automation. Creator of Smart ATS Resume Architect &amp; IRUS AI.
                   </p>
 
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 12, fontSize: 13 }}>
@@ -1314,23 +1300,10 @@ export default function LandingPage() {
           }}>
             {/* Column 1: Brand */}
             <div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 14 }}>
-                <div style={{
-                  width: 24,
-                  height: 24,
-                  borderRadius: 6,
-                  background: '#ffffff',
-                  color: '#000000',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  fontSize: 12,
-                  fontWeight: 800
-                }}>
-                  P
-                </div>
-                <span style={{ fontWeight: 700, fontSize: 16, letterSpacing: -0.3 }}>
-                  ProResume
+              <div style={{ display: 'flex', alignItems: 'center', gap: 9, marginBottom: 14 }}>
+                <img src="/favicon.svg" alt="" width="24" height="24" style={{ borderRadius: 6, display: 'block' }} />
+                <span style={{ fontWeight: 700, fontSize: 15, letterSpacing: -0.3 }}>
+                  Smart ATS Resume Architect
                 </span>
               </div>
               <p style={{ fontSize: 13, color: 'var(--text-secondary)', lineHeight: 1.6 }}>
@@ -1392,7 +1365,7 @@ export default function LandingPage() {
             fontSize: 12.5,
             color: 'var(--text-muted)'
           }}>
-            © 2026 ProResume Builder. Open source by{' '}
+            © 2026 Smart ATS Resume Architect. Open source by{' '}
             <a href={PORTFOLIO_URL} target="_blank" rel="noreferrer" style={{ color: 'var(--text-secondary)', textDecoration: 'none', fontWeight: 500 }}>
               Nejamul Haque
             </a>.

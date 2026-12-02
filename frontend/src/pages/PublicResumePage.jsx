@@ -118,25 +118,12 @@ export default function PublicResumePage() {
           textDecoration: 'none',
           fontFamily: 'var(--font-display)',
           fontWeight: 700,
-          fontSize: 16,
+          fontSize: 15.5,
           color: 'var(--text-primary)',
           letterSpacing: '-0.02em'
         }}>
-          <div style={{
-            width: 28,
-            height: 28,
-            borderRadius: 7,
-            background: '#ffffff',
-            color: '#000000',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            fontSize: 14,
-            fontWeight: 800
-          }}>
-            P
-          </div>
-          <span>ProResume</span>
+          <img src="/favicon.svg" alt="" width="28" height="28" style={{ borderRadius: 7, display: 'block', flexShrink: 0 }} />
+          <span>Smart ATS <span style={{ color: 'var(--accent)' }}>Resume Architect</span></span>
         </Link>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
@@ -178,7 +165,7 @@ export default function PublicResumePage() {
         background: 'var(--bg-card)'
       }}>
         <p style={{ color: 'var(--text-secondary)', fontSize: 14, marginBottom: 18 }}>
-          Engineered with ProResume Builder • 100% Free &amp; Open Source
+          Engineered with Smart ATS Resume Architect • 100% Free &amp; Open Source
         </p>
         <Link to="/auth" className="btn btn-primary btn-lg">
           Create Your Free Resume →

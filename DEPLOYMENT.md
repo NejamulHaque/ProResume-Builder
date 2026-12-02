@@ -1,6 +1,6 @@
-# 🚀 ProResume Builder — Full Cloud Deployment & Security Guide
+# 🚀 Smart ATS Resume Architect — Full Cloud Deployment & Security Guide
 
-This guide walks you through deploying **ProResume Builder** to the internet with full security, auto-scaling, and live Neon PostgreSQL cloud database integration.
+This guide walks you through deploying **Smart ATS Resume Architect** to the internet with full security, auto-scaling, and live Neon PostgreSQL cloud database integration.
 
 ---
 
@@ -8,7 +8,7 @@ This guide walks you through deploying **ProResume Builder** to the internet wit
 
 ```
 ┌────────────────────────────────────────────────────────┐
-│                   ProResume Builder                    │
+│               Smart ATS Resume Architect               │
 ├────────────────────────────┬───────────────────────────┤
 │ Frontend (Vercel/Netlify)  │ React 18, Vite, Overleaf  │
 │ Backend  (Render/Railway)  │ Express, Rate-Limiting    │

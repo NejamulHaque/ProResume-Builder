@@ -105,20 +105,12 @@ export default function AdminDashboardPage() {
       }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
           <Link to="/" style={{
-            display: 'flex', alignItems: 'center', gap: 8,
+            display: 'flex', alignItems: 'center', gap: 10,
             textDecoration: 'none', color: 'inherit'
           }}>
-            <div style={{
-              width: 32, height: 32, borderRadius: 8,
-              background: 'linear-gradient(135deg, var(--accent), var(--accent-2))',
-              display: 'flex', alignItems: 'center', justifyContent: 'center'
-            }}>
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2.5">
-                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
-              </svg>
-            </div>
-            <span style={{ fontFamily: 'var(--font-display)', fontWeight: 800, fontSize: 18 }}>
-              Pro<span className="gradient-text">Resume</span>
+            <img src="/favicon.svg" alt="" width="28" height="28" style={{ borderRadius: 7, display: 'block', flexShrink: 0 }} />
+            <span style={{ fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: 16 }}>
+              Smart ATS <span style={{ color: 'var(--accent)' }}>Resume Architect</span>
             </span>
           </Link>
 

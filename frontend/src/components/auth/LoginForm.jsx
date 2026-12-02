@@ -94,7 +94,7 @@ export default function LoginForm({ onSwitch }) {
         className="btn btn-primary btn-lg btn-full"
         style={{ marginTop: 6 }}
       >
-        {loading ? <><div className="spinner sm" /> Signing in…</> : 'Sign In to ProResume 🚀'}
+        {loading ? <><div className="spinner sm" /> Signing in…</> : 'Sign In to Smart ATS Resume Architect →'}
       </button>
 
       <p style={{ textAlign: 'center', fontSize: 13, color: 'var(--text-muted)', marginTop: 2 }}>

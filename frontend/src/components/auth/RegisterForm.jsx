@@ -34,7 +34,7 @@ export default function RegisterForm({ onSwitch }) {
       if (res?.data?.user && !res?.data?.session) {
         setDone(true)
       } else {
-        toast.success('Account created! Welcome to ProResume 🎉')
+        toast.success('Account created! Welcome to Smart ATS Resume Architect 🎉')
         navigate('/dashboard', { replace: true })
       }
     } catch (err) {

@@ -1,4 +1,4 @@
-# ProResume Builder — Robots.txt
+# Smart ATS Resume Architect — Robots.txt
 # Creator: Nejamul Haque (https://github.com/NejamulHaque/ProResume-Builder)
 
 User-agent: *

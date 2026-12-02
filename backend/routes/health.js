@@ -28,7 +28,7 @@ router.get('/', async (_req, res) => {
 
   res.status(status).json({
     status:      dbStatus === 'ok' ? 'healthy' : 'operational',
-    service:     'ProResume API',
+    service:     'Smart ATS Resume Architect API',
     version:     '1.0.0',
     environment: process.env.NODE_ENV ?? 'development',
     database:    dbStatus,

@@ -1,55 +1,41 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 80" width="480" height="80">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 88" width="560" height="88">
   <defs>
     <linearGradient id="darkbg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#0f0f1a"/>
-      <stop offset="100%" stop-color="#1a1030"/>
+      <stop offset="0%" stop-color="#0a0a0c"/>
+      <stop offset="100%" stop-color="#141418"/>
     </linearGradient>
     <linearGradient id="iconbg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#1a1a2e"/>
-      <stop offset="100%" stop-color="#0f3460"/>
+      <stop offset="0%" stop-color="#18181d"/>
+      <stop offset="100%" stop-color="#050507"/>
     </linearGradient>
     <linearGradient id="acc" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0%" stop-color="#7c6fff"/>
-      <stop offset="100%" stop-color="#ff6b9d"/>
+      <stop offset="0%" stop-color="#2997ff"/>
+      <stop offset="100%" stop-color="#64d2ff"/>
     </linearGradient>
   </defs>
 
-  <!-- Banner background -->
-  <rect width="480" height="80" rx="16" fill="url(#darkbg)"/>
-  <rect width="480" height="80" rx="16" fill="none"
-        stroke="rgba(124,111,255,0.2)" stroke-width="1"/>
+  <rect width="560" height="88" rx="18" fill="url(#darkbg)"/>
+  <rect x="0.5" y="0.5" width="559" height="87" rx="17.5" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="1"/>
 
-  <!-- Icon mark (small) -->
-  <rect x="14" y="14" width="52" height="52" rx="12" fill="url(#iconbg)"/>
-  <!-- doc -->
-  <rect x="25" y="21" width="30" height="37" rx="3"
-        fill="rgba(255,255,255,0.10)" stroke="rgba(255,255,255,0.25)" stroke-width="0.8"/>
-  <path d="M46 21 L55 30 L46 30 Z" fill="rgba(255,255,255,0.18)"/>
-  <rect x="28" y="24" width="13" height="2.5" rx="1.2" fill="url(#acc)"/>
-  <rect x="28" y="30" width="19" height="2"   rx="1"   fill="rgba(255,255,255,0.65)"/>
-  <rect x="28" y="34" width="16" height="2"   rx="1"   fill="rgba(255,255,255,0.45)"/>
-  <rect x="28" y="38" width="18" height="2"   rx="1"   fill="rgba(255,255,255,0.45)"/>
-  <rect x="28" y="44" width="10" height="2"   rx="1"   fill="url(#acc)" opacity="0.8"/>
-  <rect x="28" y="48" width="19" height="2"   rx="1"   fill="rgba(255,255,255,0.50)"/>
+  <!-- Icon mark -->
+  <rect x="16" y="16" width="56" height="56" rx="13" fill="url(#iconbg)" stroke="rgba(255,255,255,0.14)" stroke-width="1"/>
+  <path d="M32 26h15l7 7v24a3 3 0 0 1-3 3H32a3 3 0 0 1-3-3V29a3 3 0 0 1 3-3z" fill="rgba(255,255,255,0.08)" stroke="#ffffff" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M47 26v7h7" fill="none" stroke="#ffffff" stroke-width="1.6" stroke-linejoin="round"/>
+  <rect x="34" y="38" width="14" height="3" rx="1.5" fill="url(#acc)"/>
+  <rect x="34" y="44" width="16" height="2.4" rx="1.2" fill="rgba(255,255,255,0.8)"/>
+  <rect x="34" y="49" width="12" height="2.4" rx="1.2" fill="rgba(255,255,255,0.45)"/>
+  <circle cx="53" cy="54" r="6" fill="#2997ff" stroke="#0a0a0c" stroke-width="1.5"/>
+  <path d="M50.5 54l1.6 1.6 3.2-3.2" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
 
-  <!-- Wordmark — "Pro" white, "Resume" gradient -->
-  <text x="80" y="48"
-        font-family="'Syne', 'Arial Black', sans-serif"
-        font-size="30" font-weight="800"
-        fill="white" letter-spacing="-1">Pro</text>
-  <text x="134" y="48"
-        font-family="'Syne', 'Arial Black', sans-serif"
-        font-size="30" font-weight="800"
-        fill="url(#acc)" letter-spacing="-1">Resume</text>
+  <!-- Wordmark -->
+  <text x="88" y="47"
+        font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', sans-serif"
+        font-size="23" font-weight="700"
+        fill="#f5f5f7" letter-spacing="-0.6">Smart ATS <tspan fill="url(#acc)">Resume Architect</tspan></text>
 
   <!-- Tagline -->
-  <text x="80" y="63"
-        font-family="'DM Sans', Arial, sans-serif"
-        font-size="11" font-weight="400"
-        fill="rgba(255,255,255,0.38)">Build resumes that get you hired</text>
-
-  <!-- Decorative dots right side -->
-  <circle cx="446" cy="40" r="4" fill="url(#acc)" opacity="0.65"/>
-  <circle cx="458" cy="40" r="3" fill="url(#acc)" opacity="0.40"/>
-  <circle cx="468" cy="40" r="2" fill="url(#acc)" opacity="0.22"/>
+  <text x="88" y="66"
+        font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', sans-serif"
+        font-size="11.5" font-weight="500"
+        fill="#a8a8b2">Precision Overleaf LaTeX &amp; IRUS AI Resume Studio</text>
 </svg>

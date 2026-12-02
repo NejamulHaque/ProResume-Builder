@@ -5,7 +5,7 @@ import { PORTFOLIO_URL, CONTACT_EMAIL, GITHUB_REPO_URL } from '../lib/constants.
 export default function TermsPage() {
   useSeo({
     title: 'Terms of Service',
-    description: 'ProResume Builder Terms of Service: Open-source MIT usage guidelines, acceptable use, and candidate data privacy.',
+    description: 'Smart ATS Resume Architect Terms of Service: Open-source MIT usage guidelines, acceptable use, and candidate data privacy.',
     canonical: 'https://proresume-six.vercel.app/terms'
   })
 
@@ -33,24 +33,11 @@ export default function TermsPage() {
           textDecoration: 'none',
           color: 'var(--text-primary)',
           fontWeight: 600,
-          fontSize: 16,
+          fontSize: 15.5,
           letterSpacing: '-0.02em'
         }}>
-          <div style={{
-            width: 28,
-            height: 28,
-            borderRadius: 7,
-            background: 'var(--text-primary)',
-            color: '#000',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            fontSize: 14,
-            fontWeight: 800
-          }}>
-            P
-          </div>
-          <span>ProResume</span>
+          <img src="/favicon.svg" alt="" width="28" height="28" style={{ borderRadius: 7, display: 'block', flexShrink: 0 }} />
+          <span>Smart ATS <span style={{ color: 'var(--accent)' }}>Resume Architect</span></span>
         </Link>
         <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
           <Link to="/" className="btn btn-ghost btn-sm">
@@ -86,7 +73,7 @@ export default function TermsPage() {
             Terms of Service
           </h1>
           <p style={{ color: 'var(--text-secondary)', fontSize: 14, letterSpacing: '-0.01em' }}>
-            Effective as of 2026 • ProResume is an open-source project by{' '}
+            Effective as of 2026 • Smart ATS Resume Architect is an open-source project by{' '}
             <a
               href={PORTFOLIO_URL}
               target="_blank"
@@ -104,7 +91,7 @@ export default function TermsPage() {
               1. Purpose &amp; Acceptance
             </h2>
             <p>
-              By accessing or using ProResume Builder, you agree to be bound by these Terms of Service. ProResume is crafted to provide engineers, designers, students, and professionals with a free, privacy-first platform to build recruiter-grade ATS resumes and Overleaf LaTeX documents.
+              By accessing or using Smart ATS Resume Architect, you agree to be bound by these Terms of Service. Smart ATS Resume Architect is crafted to provide engineers, designers, students, and professionals with a free, privacy-first platform to build recruiter-grade ATS resumes and Overleaf LaTeX documents.
             </p>
           </div>
 
@@ -113,7 +100,7 @@ export default function TermsPage() {
               2. Open-Source MIT License
             </h2>
             <p>
-              ProResume Builder is open-source under the MIT License. The complete source code is publicly accessible on our{' '}
+              Smart ATS Resume Architect is open-source under the MIT License. The complete source code is publicly accessible on our{' '}
               <a
                 href={GITHUB_REPO_URL}
                 target="_blank"

@@ -5,7 +5,7 @@ import { PORTFOLIO_URL, CONTACT_EMAIL, GITHUB_REPO_URL } from '../lib/constants.
 export default function PrivacyPolicyPage() {
   useSeo({
     title: 'Privacy Policy',
-    description: 'ProResume Builder Privacy Policy: Learn how our 10-day ephemeral retention, zero tracking, and open-source architecture protect your career data.',
+    description: 'Smart ATS Resume Architect Privacy Policy: Learn how our 10-day ephemeral retention, zero tracking, and open-source architecture protect your career data.',
     canonical: 'https://proresume-six.vercel.app/privacy'
   })
 
@@ -33,24 +33,11 @@ export default function PrivacyPolicyPage() {
           textDecoration: 'none',
           color: 'var(--text-primary)',
           fontWeight: 600,
-          fontSize: 16,
+          fontSize: 15.5,
           letterSpacing: '-0.02em'
         }}>
-          <div style={{
-            width: 28,
-            height: 28,
-            borderRadius: 7,
-            background: 'var(--text-primary)',
-            color: '#000',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            fontSize: 14,
-            fontWeight: 800
-          }}>
-            P
-          </div>
-          <span>ProResume</span>
+          <img src="/favicon.svg" alt="" width="28" height="28" style={{ borderRadius: 7, display: 'block', flexShrink: 0 }} />
+          <span>Smart ATS <span style={{ color: 'var(--accent)' }}>Resume Architect</span></span>
         </Link>
         <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
           <Link to="/" className="btn btn-ghost btn-sm">
@@ -104,7 +91,7 @@ export default function PrivacyPolicyPage() {
               1. Our Foundational Principle: Privacy by Default
             </h2>
             <p>
-              Your professional journey, personal phone numbers, and career achievements belong exclusively to you. ProResume does not monetize user data, display behavioral advertisements, or sell contact rosters to recruitment brokers.
+              Your professional journey, personal phone numbers, and career achievements belong exclusively to you. Smart ATS Resume Architect does not monetize user data, display behavioral advertisements, or sell contact rosters to recruitment brokers.
             </p>
           </div>
 

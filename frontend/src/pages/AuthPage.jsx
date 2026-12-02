@@ -76,22 +76,9 @@ export default function AuthPage() {
           <div>
             {/* Logo */}
             <Link to="/" style={{ display: 'inline-flex', alignItems: 'center', gap: 10, textDecoration: 'none', color: 'inherit', marginBottom: 36 }}>
-              <div style={{
-                width: 32,
-                height: 32,
-                borderRadius: 8,
-                background: '#ffffff',
-                color: '#000000',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                fontSize: 16,
-                fontWeight: 800
-              }}>
-                P
-              </div>
-              <span style={{ fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: 18, letterSpacing: -0.4 }}>
-                Pro<span style={{ color: 'var(--accent)' }}>Resume</span>
+              <img src="/favicon.svg" alt="" width="32" height="32" style={{ borderRadius: 8, display: 'block', flexShrink: 0 }} />
+              <span style={{ fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: 17, letterSpacing: -0.4 }}>
+                Smart ATS <span style={{ color: 'var(--accent)' }}>Resume Architect</span>
               </span>
             </Link>
 
